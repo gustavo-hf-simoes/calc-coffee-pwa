@@ -275,7 +275,13 @@
       const s = recipe.totalTime % 60;
       elTotalTime.innerText = `${m}:${s.toString().padStart(2, "0")}`;
     }
-    if (elMethodName) elMethodName.innerText = recipe.methodName;
+    if (elMethodName) {
+      if (recipe.isChampion) {
+        elMethodName.innerHTML = `${recipe.profileName} <span style="font-size: 11px; font-weight: 600; color: var(--coffee-terracotta); background: var(--coffee-terracotta-soft); padding: 2px 8px; border-radius: var(--radius-full); margin-left: 6px;">${recipe.methodName}</span>`;
+      } else {
+        elMethodName.innerText = recipe.methodName;
+      }
+    }
     if (elNotes) elNotes.innerText = recipe.sensoryNotes;
   }
 
@@ -385,7 +391,10 @@
     // Atualiza nome do método no header do timer
     const elTimerMethod = document.getElementById("timer-method-badge");
     if (elTimerMethod) {
-      elTimerMethod.innerText = `${state.currentRecipe.methodName} • ${state.currentRecipe.water}ml (${state.currentRecipe.ratio})`;
+      const displayName = state.currentRecipe.isChampion 
+        ? `${state.currentRecipe.profileName} (${state.currentRecipe.methodName})`
+        : state.currentRecipe.methodName;
+      elTimerMethod.innerText = `${displayName} • ${state.currentRecipe.water}ml (${state.currentRecipe.ratio})`;
     }
   }
 

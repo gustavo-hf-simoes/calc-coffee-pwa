@@ -153,30 +153,30 @@
         roast: "light",
         freshness: "rested",
         poursCount: 4,
-        distribution: [1.2, 1.0, 1.0, 1.0], // Bloom (despejo 1) + 4 despejos subsequentes = 5 etapas totais
-        bloomWaterPercent: 0.18,
+        distribution: [70, 60, 60, 60], // Bloom 50ml + 4 despejos = 5 etapas: 50, 70, 60, 60, 60
+        bloomWaterPercent: 50 / 300,
         bloomTime: 45,
         totalTime: 210,
         temp: 92,
-        notes: "Moagem grossa. Os primeiros 40% da água ajustam o equilíbrio entre acidez e doçura; os 60% restantes controlam a intensidade e força da xícara."
+        notes: "Moagem grossa. Os primeiros 40% da água (50ml + 70ml) ajustam acidez e doçura; os 60% restantes (3x 60ml) dosam a força e corpo."
       },
       "boram-um": {
         id: "boram-um",
         name: "Receita de Ouro (Boram Um)",
-        subtitle: "Campeão Mundial Brewers Cup 2023 • Brasil",
+        subtitle: "Campeão Mundial Barista 2023 • Brasil",
         method: "V60",
         ratio: "1:15.5",
         water: 300,
         grind: "medium-coarse",
         roast: "light",
         freshness: "rested",
-        poursCount: 4,
-        distribution: [1.2, 1.0, 1.0, 0.8],
-        bloomWaterPercent: 0.20,
+        poursCount: 3,
+        distribution: [1.0, 1.0, 1.0], // Bloom 60ml + 3 despejos de 80ml = 4 etapas: 60, 80, 80, 80
+        bloomWaterPercent: 60 / 300,
         bloomTime: 40,
-        totalTime: 185,
+        totalTime: 180,
         temp: 93,
-        notes: "Despejos concêntricos ultra delicados com turbulência mínima na fase final, preservando voláteis florais e acidez cítrica refinada."
+        notes: "Despejos suaves de 80ml em círculos lentos. Mantém fluxo constante com turbulência reduzida, preservando notas florais e acidez sedosa."
       },
       "leo-moco": {
         id: "leo-moco",
@@ -188,13 +188,13 @@
         grind: "medium",
         roast: "medium",
         freshness: "fresh",
-        poursCount: 3,
-        distribution: [1.1, 1.0, 0.9],
-        bloomWaterPercent: 0.22,
+        poursCount: 2,
+        distribution: [1.0, 1.0], // Bloom 50ml + 2 pulsos rápidos de 100ml = 3 etapas: 50, 100, 100
+        bloomWaterPercent: 50 / 250,
         bloomTime: 30,
-        totalTime: 165,
+        totalTime: 150,
         temp: 94,
-        notes: "Pulsos rápidos no Koar que acentuam a caramelização e o corpo sedoso dos grãos das serras de Minas Gerais e Cerrado."
+        notes: "Pulsos rápidos no Koar que aproveitam a vazão de seus 16 sulcos verticais, valorizando notas de chocolate e caramelo com corpo denso."
       }
     },
 

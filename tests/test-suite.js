@@ -98,6 +98,34 @@ it("Deve aplicar o Método 4:6 de Tetsu Kasuya com 5 despejos e distribuição c
   assert.strictEqual(recipe.pours[recipe.pours.length - 1].totalWater, 300);
 });
 
+it("Deve aplicar a Receita de Ouro de Boram Um (WBC 2023) com 4 etapas e temperatura calibrada", () => {
+  const recipe = CoffeeEngine.calculateRecipe({
+    championId: "boram-um",
+    water: 300
+  });
+
+  assert.strictEqual(recipe.isChampion, true);
+  assert.strictEqual(recipe.method, "V60");
+  assert.strictEqual(recipe.temperature, 93);
+  assert.strictEqual(recipe.pours.length, 3, "Bloom + 3 despejos = 4 etapas");
+  assert.strictEqual(recipe.bloom.water, 60, "Bloom deve ser de 60ml");
+  assert.strictEqual(recipe.pours[recipe.pours.length - 1].totalWater, 300);
+});
+
+it("Deve aplicar a receita de Pulsos Rápidos de Léo Moço com método Koar e ratio 1:14", () => {
+  const recipe = CoffeeEngine.calculateRecipe({
+    championId: "leo-moco",
+    water: 250
+  });
+
+  assert.strictEqual(recipe.isChampion, true);
+  assert.strictEqual(recipe.method, "KOAR");
+  assert.strictEqual(recipe.methodName, "Koar");
+  assert.strictEqual(recipe.temperature, 94);
+  assert.strictEqual(recipe.pours.length, 2, "Bloom + 2 pulsos = 3 etapas");
+  assert.strictEqual(recipe.pours[recipe.pours.length - 1].totalWater, 250);
+});
+
 // 3. TESTES DO COPILOTO IA E ESTIMATIVA SENSORIAL (EY %)
 console.log("\n3. Validação do Copiloto IA (Dial-in Sensory Coach):");
 

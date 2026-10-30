@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Calc Coffee">
-  <link rel="manifest" href="./manifest.json?v=2.1.0">
-  <link rel="stylesheet" href="css/style.css?v=2.1.0">
+  <link rel="manifest" href="./manifest.json?v=2.2.0">
+  <link rel="stylesheet" href="css/style.css?v=2.2.0">
 </head>
 <body>
 
@@ -99,37 +99,49 @@
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 10px;">
-            <div class="card champion-card-item active" data-champ-id="tetsu-4-6" style="margin-bottom: 0; padding: 14px; cursor: pointer; border-color: var(--coffee-dark);">
-              <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                <div>
-                  <strong style="color: var(--text-heading); font-size: 14px;">Método 4:6 (Tetsu Kasuya)</strong>
-                  <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">Campeão Mundial Brewers Cup 2016 • Hario V60</div>
+            <!-- Tetsu Kasuya -->
+            <div class="champion-card-item active" data-champ-id="tetsu-4-6">
+              <div class="champ-card-header">
+                <div class="champ-card-title-group">
+                  <div class="champ-radio"></div>
+                  <div>
+                    <strong class="champ-name">Método 4:6 (Tetsu Kasuya)</strong>
+                    <div class="champ-meta">Campeão Mundial Brewers Cup 2016 • Hario V60</div>
+                  </div>
                 </div>
-                <span class="product-tag">5 Despejos</span>
+                <span class="champ-tag">5 Despejos</span>
               </div>
-              <p style="font-size: 12px; color: var(--text-secondary); margin-top: 8px;">Moagem grossa. 40% da água fracionada equilibra acidez e doçura; os 60% restantes dosam o corpo.</p>
+              <p class="champ-desc">Moagem grossa. 40% da água fracionada equilibra acidez e doçura; os 60% restantes dosam o corpo.</p>
             </div>
 
-            <div class="card champion-card-item" data-champ-id="boram-um" style="margin-bottom: 0; padding: 14px; cursor: pointer;">
-              <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                <div>
-                  <strong style="color: var(--text-heading); font-size: 14px;">Receita de Ouro (Boram Um)</strong>
-                  <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">Campeão Mundial Brewers Cup 2023 • Brasil</div>
+            <!-- Boram Um -->
+            <div class="champion-card-item" data-champ-id="boram-um">
+              <div class="champ-card-header">
+                <div class="champ-card-title-group">
+                  <div class="champ-radio"></div>
+                  <div>
+                    <strong class="champ-name">Receita de Ouro (Boram Um)</strong>
+                    <div class="champ-meta">Campeão Mundial Barista 2023 • Brasil • Hario V60</div>
+                  </div>
                 </div>
-                <span class="product-tag">4 Despejos</span>
+                <span class="champ-tag">4 Despejos</span>
               </div>
-              <p style="font-size: 12px; color: var(--text-secondary); margin-top: 8px;">Despejos gentis com controle de fluxo para máxima retenção de voláteis florais e doçura pura.</p>
+              <p class="champ-desc">Despejos gentis com controle de fluxo para máxima retenção de voláteis florais e doçura pura.</p>
             </div>
 
-            <div class="card champion-card-item" data-champ-id="leo-moco" style="margin-bottom: 0; padding: 14px; cursor: pointer;">
-              <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                <div>
-                  <strong style="color: var(--text-heading); font-size: 14px;">Pulsos Rápidos (Léo Moço)</strong>
-                  <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">Tetracampeão Brasileiro de Barismo • Koar</div>
+            <!-- Léo Moço -->
+            <div class="champion-card-item" data-champ-id="leo-moco">
+              <div class="champ-card-header">
+                <div class="champ-card-title-group">
+                  <div class="champ-radio"></div>
+                  <div>
+                    <strong class="champ-name">Pulsos Rápidos (Léo Moço)</strong>
+                    <div class="champ-meta">Tetracampeão Brasileiro de Barismo • Koar</div>
+                  </div>
                 </div>
-                <span class="product-tag">3 Despejos</span>
+                <span class="champ-tag">3 Despejos</span>
               </div>
-              <p style="font-size: 12px; color: var(--text-secondary); margin-top: 8px;">Extração no Koar que valoriza notas de chocolate e caramelo com corpo denso dos terroirs nacionais.</p>
+              <p class="champ-desc">Extração no Koar que valoriza notas de chocolate e caramelo com corpo denso dos terroirs nacionais.</p>
             </div>
           </div>
         </div>
@@ -648,12 +660,12 @@
   </nav>
 
   <!-- Scripts com Cache-Busting -->
-  <script src="js/engine.js?v=2.1.0"></script>
-  <script src="js/timer.js?v=2.1.0"></script>
-  <script src="js/dialin-coach.js?v=2.1.0"></script>
-  <script src="js/store.js?v=2.1.0"></script>
-  <script src="js/analytics.js?v=2.1.0"></script>
-  <script src="js/app.js?v=2.1.0"></script>
+  <script src="js/engine.js?v=2.2.0"></script>
+  <script src="js/timer.js?v=2.2.0"></script>
+  <script src="js/dialin-coach.js?v=2.2.0"></script>
+  <script src="js/store.js?v=2.2.0"></script>
+  <script src="js/analytics.js?v=2.2.0"></script>
+  <script src="js/app.js?v=2.2.0"></script>
 
 </body>
 </html>

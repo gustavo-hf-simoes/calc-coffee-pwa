@@ -2,7 +2,7 @@
  * Calc Coffee - Service Worker (Offline-First com Network-First para Código e Cache para Áudios)
  */
 
-const CACHE_NAME = "calc-coffee-v2.1.0";
+const CACHE_NAME = "calc-coffee-v2.2.0";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
