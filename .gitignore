@@ -1,0 +1,13 @@
+# Executáveis e binários pesados
+*.exe
+*.dll
+*.so
+
+# Dependências locais
+node_modules/
+
+# Arquivos de logs e sistema
+*.log
+.DS_Store
+Thumbs.db
+test_audio.mp3
