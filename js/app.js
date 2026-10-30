@@ -425,7 +425,9 @@
       elStepsChecklist.innerHTML = data.steps.map(step => `
         <div class="step-row ${step.isActive ? "active" : ""} ${step.isDone ? "done" : ""}">
           <div class="step-row-left">
-            <div class="step-indicator">${step.isDone ? "✓" : step.index + 1}</div>
+            <div class="step-indicator">
+              ${step.isDone ? "✓" : (step.isBloom ? `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>` : step.pourNumber)}
+            </div>
             <div>
               <strong>${step.label}</strong>
               <div style="font-size: 11px; color: var(--text-secondary);">${step.subtitle}</div>

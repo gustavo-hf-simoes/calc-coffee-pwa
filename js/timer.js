@@ -58,22 +58,21 @@
     }
   }
 
-  function getAudioClipForStep(step, index, totalSteps) {
+  function getAudioClipForStep(step, isLastStep) {
     if (step.isBloom) return "bloom.mp3";
-    if (index === totalSteps - 1) return "last_pour.mp3";
-    if (index === 1) return "pour_1.mp3";
-    if (index === 2) return "pour_2.mp3";
-    if (index === 3) return "pour_3.mp3";
-    if (index === 4) return "pour_4.mp3";
+    if (step.pourNumber === 1) return "pour_1.mp3";
+    if (step.pourNumber === 2) return "pour_2.mp3";
+    if (step.pourNumber === 3) return "pour_3.mp3";
+    if (step.pourNumber === 4) return "pour_4.mp3";
     return "pour_5.mp3";
   }
 
-  function playStepInstruction(step, index, totalSteps) {
+  function playStepInstruction(step, isLastStep = false) {
     playStepAlert();
     if (audioMode !== "voice-chime") return;
 
-    const clipFile = getAudioClipForStep(step, index, totalSteps);
-    const instructionText = getBaristaInstruction(step, index, totalSteps);
+    const clipFile = getAudioClipForStep(step, isLastStep);
+    const instructionText = getBaristaInstruction(step, isLastStep);
 
     // Pausa elegante de 320ms para o gongo harmônico soar com clareza antes da voz
     setTimeout(() => {
@@ -206,18 +205,25 @@
   }
 
   /**
-   * Constrói frases naturais com tom de barista profissional (sem tom de robô GPS)
+   * Constrói frases naturais com tom de barista profissional perfeitamente sincronizadas com a tela
    */
-  function getBaristaInstruction(step, index, totalSteps) {
+  function getBaristaInstruction(step, isLastStep = false) {
     if (step.isBloom) {
       return `Inicie a pré-infusão com calma. Despeje ${step.targetTotal} ml em círculos lentos para abrir os aromas do café.`;
-    } else if (index === 1) {
-      return `Primeiro despejo. Despeje com fluxo constante até atingir ${step.targetTotal} ml na balança.`;
-    } else if (index === totalSteps - 1) {
-      return `Último despejo até atingir ${step.targetTotal} ml. Mantenha o fio de água contínuo e aguarde a decantação suave.`;
-    } else {
-      return `Despejo número ${index}. Continue com calma até atingir ${step.targetTotal} ml.`;
     }
+    if (step.pourNumber === 1) {
+      return `Primeiro despejo. Despeje com fluxo constante até atingir ${step.targetTotal} ml na balança.`;
+    }
+    if (step.pourNumber === 2) {
+      return `Segundo despejo. Controle o nível da água suavemente até atingir ${step.targetTotal} ml.`;
+    }
+    if (step.pourNumber === 3) {
+      return `Terceiro despejo. Mantenha o ritmo calmo até atingir ${step.targetTotal} ml.`;
+    }
+    if (step.pourNumber === 4) {
+      return `Quarto despejo. Conduza o fluxo até atingir ${step.targetTotal} ml.`;
+    }
+    return `Despejo número ${step.pourNumber}. Continue até atingir ${step.targetTotal} ml na balança.`;
   }
 
   /**
@@ -275,9 +281,10 @@
   function buildSteps(recipe) {
     const list = [];
 
-    // Passo 1: Bloom / Pré-infusão
+    // Passo 0: Pré-infusão (Bloom)
     list.push({
       index: 0,
+      pourNumber: 0,
       label: "Pré-infusão (Bloom)",
       subtitle: "Umedeça todo o pó em espiral para liberar os gases (CO₂)",
       start: 0,
@@ -288,11 +295,13 @@
       isBloom: true
     });
 
-    // Passos seguintes: Despejos
+    // Passos seguintes: Despejo 1, Despejo 2, etc.
     recipe.pours.forEach((pour, i) => {
+      const pourNum = i + 1;
       list.push({
         index: i + 1,
-        label: pour.label,
+        pourNumber: pourNum,
+        label: `Despejo ${pourNum}`,
         subtitle: `Despeje ${pour.added} ml de forma contínua em círculos lentos`,
         start: pour.start,
         end: pour.end,
@@ -334,7 +343,7 @@
 
     const step = steps[currentStepIndex];
     if (step && elapsedBeforePause === 0) {
-      playStepInstruction(step, currentStepIndex + 1, steps.length);
+      playStepInstruction(step, currentStepIndex === steps.length - 1);
     }
 
     clearInterval(timerInterval);
@@ -386,7 +395,7 @@
       elapsedBeforePause = nextStep.start;
       startTime = Date.now() - (elapsedBeforePause * 1000);
 
-      playStepInstruction(nextStep, currentStepIndex + 1, steps.length);
+      playStepInstruction(nextStep, currentStepIndex === steps.length - 1);
       triggerRender();
     } else {
       finish();
@@ -425,7 +434,7 @@
       if (currentStepIndex < steps.length - 1) {
         currentStepIndex++;
         const newStep = steps[currentStepIndex];
-        playStepInstruction(newStep, currentStepIndex + 1, steps.length);
+        playStepInstruction(newStep, currentStepIndex === steps.length - 1);
       } else if (elapsed >= totalDuration) {
         finish();
         return;
@@ -476,7 +485,7 @@
     skipToNextStep,
     finish,
     playVoicePreview: () => {
-      playStepInstruction({ isBloom: true, targetTotal: 60 }, 1, 3);
+      playStepInstruction({ isBloom: true, targetTotal: 60, pourNumber: 0 }, false);
     },
     setRenderListener,
     setAudioMode: (mode) => { audioMode = mode; },
