@@ -1,13 +1,21 @@
-# Executáveis e binários pesados
-*.exe
-*.dll
-*.so
+# Antigravity & IDE
+.gemini/
+.idea/
+.vscode/
 
 # Dependências locais
 node_modules/
+android/
+
+# Backups
+_legacy_backup/
 
 # Arquivos de logs e sistema
 *.log
+npm-debug.log*
 .DS_Store
 Thumbs.db
-test_audio.mp3
+
+# Configurações sensíveis
+.env
+.env.local
