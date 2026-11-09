@@ -34,6 +34,12 @@ jobs:
       - name: Install Capacitor CLI & Core
         run: npm install @capacitor/core@^6.2.0 @capacitor/cli@^6.2.0 @capacitor/android@^6.2.0
 
+      - name: Prepare Web Directory (www)
+        run: |
+          mkdir -p www
+          cp -r index.html css js favicon.ico www/ 2>/dev/null || cp -r index.html css js www/
+          ls -la www/
+
       - name: Initialize Android Project
         run: |
           npx cap add android || true
@@ -63,7 +69,7 @@ jobs:
             Este APK foi gerado automaticamente pela esteira de CI/CD do GitHub Actions.
             
             ### Como Instalar no Celular do Eduardo / Barista:
-            1. Baixe o arquivo `calc-coffee-debug.apk` anexado abaixo diretamente no celular Android.
+            1. Baixe o arquivo `app-debug.apk` anexado abaixo diretamente no celular Android.
             2. Toque no arquivo baixado para instalar.
             3. Se o Android exibir o alerta de segurança ("Instalar apps de fontes desconhecidas"), confirme a autorização.
             4. O aplicativo abre nativamente em tela cheia com Wake Lock ativo e voz neural.

@@ -6,6 +6,7 @@
 # Dependências locais
 node_modules/
 android/
+www/
 
 # Backups
 _legacy_backup/

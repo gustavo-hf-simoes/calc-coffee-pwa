@@ -1,8 +1,7 @@
 {
   "appId": "com.calccoffee.app",
   "appName": "Calc Coffee",
-  "webDir": ".",
-  "bundledWebRuntime": false,
+  "webDir": "www",
   "server": {
     "androidScheme": "https"
   },
