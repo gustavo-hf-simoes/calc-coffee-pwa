@@ -29,7 +29,7 @@
   let currentAudio = null;
 
   /**
-   * Toca arquivo de áudio neural humanizado de barista (MP3 gravado com Microsoft Azure Neural pt-BR-Antonio)
+   * Toca arquivo de áudio neural humanizado de barista (MP3 de alta definição)
    * Se indisponível, recorre ao sintetizador de voz (Web Speech API)
    */
   function playHumanVoice(filename, fallbackText) {
@@ -44,7 +44,8 @@
     }
 
     try {
-      const audio = new Audio(`./audio/${filename}`);
+      const audio = new Audio(`audio/${filename}`);
+      audio.preload = "auto";
       currentAudio = audio;
       const playPromise = audio.play();
       if (playPromise !== undefined) {
@@ -60,6 +61,7 @@
 
   function getAudioClipForStep(step, isLastStep) {
     if (step.isBloom) return "bloom.mp3";
+    if (isLastStep) return "last_pour.mp3";
     if (step.pourNumber === 1) return "pour_1.mp3";
     if (step.pourNumber === 2) return "pour_2.mp3";
     if (step.pourNumber === 3) return "pour_3.mp3";
@@ -81,7 +83,7 @@
   }
 
   /**
-   * Inicializa o contexto de áudio
+   * Inicializa e desbloqueia o contexto de áudio em navegadores e WebViews Android/iOS
    */
   function initAudio() {
     try {
@@ -94,6 +96,19 @@
       }
     } catch (e) {
       console.warn("Web Audio API indisponível:", e);
+    }
+  }
+
+  function unlockAudio() {
+    initAudio();
+    if (typeof window !== "undefined" && !window._audioUnlocked) {
+      try {
+        const dummy = new Audio();
+        dummy.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==";
+        dummy.play().then(() => {
+          window._audioUnlocked = true;
+        }).catch(() => {});
+      } catch (e) {}
     }
   }
 
@@ -334,7 +349,7 @@
 
   function start() {
     if (isRunning) return;
-    initAudio();
+    unlockAudio();
     requestWakeLock();
 
     isRunning = true;

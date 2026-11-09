@@ -546,12 +546,9 @@
         ${diag.recommendedGear ? `
           <div class="context-gear-box">
             <div class="gear-info">
-              <h4>${diag.recommendedGear.name}</h4>
+              <h4>💡 Dica Técnica de Equipamento: ${diag.recommendedGear.name}</h4>
               <p>${diag.recommendedGear.desc}</p>
             </div>
-            <button class="btn-gear-view" onclick="CalcApp.openStoreCategory('${diag.recommendedGear.category}')">
-              ${diag.recommendedGear.actionLabel}
-            </button>
           </div>
         ` : ""}
       </div>

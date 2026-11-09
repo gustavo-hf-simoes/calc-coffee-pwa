@@ -37,8 +37,9 @@ jobs:
       - name: Prepare Web Directory (www)
         run: |
           mkdir -p www
-          cp -r index.html css js favicon.ico www/ 2>/dev/null || cp -r index.html css js www/
+          cp -r index.html css js audio favicon.ico manifest.json sw.js www/ 2>/dev/null || cp -r index.html css js audio www/
           ls -la www/
+          ls -la www/audio/
 
       - name: Initialize Android Project
         run: |
