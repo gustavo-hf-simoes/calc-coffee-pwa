@@ -8,6 +8,10 @@ node_modules/
 android/
 www/
 
+# Binários e arquivos de teste
+cloudflared.exe
+*.mp3
+
 # Backups
 _legacy_backup/
 
