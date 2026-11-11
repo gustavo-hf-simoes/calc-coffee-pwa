@@ -10,8 +10,8 @@
     root.TimerCore = factory(root.TimerAudio, root.TimerWakeLock);
   }
 })(typeof self !== "undefined" ? self : this, function (AudioModule, WakeLockModule) {
-
-  const MAX_OVERTIME = 120; // 2 minutos de tempo excedido de segurança
+  const MAX_OVERTIME = 120;
+  const POUR_CLIPS = { 1: "pour_1.mp3", 2: "pour_2.mp3", 3: "pour_3.mp3", 4: "pour_4.mp3", 5: "pour_5.mp3" };
 
   let currentRecipe = null;
   let steps = [];
@@ -23,7 +23,7 @@
   let isPaused = false;
   let isOvertime = false;
   let onFinishCallback = null;
-  let renderListeners = [];
+  const renderListeners = [];
 
   function buildSteps(recipe) {
     if (recipe.isChampion && Array.isArray(recipe.timeline)) {
@@ -40,7 +40,6 @@
         pourNumber: item.pourNumber || idx
       }));
     }
-
     const res = [{
       index: 0,
       name: "Pré-Infusão (Bloom)",
@@ -52,7 +51,6 @@
       targetTotal: recipe.bloom.water,
       isBloom: true
     }];
-
     (recipe.pours || []).forEach((pour, idx) => {
       res.push({
         index: idx + 1,
@@ -73,13 +71,7 @@
   function playStepSound(step, isLast) {
     AudioModule.playStepAlert();
     setTimeout(() => {
-      let clip = "pour_1.mp3";
-      if (step.isBloom) clip = "bloom.mp3";
-      else if (isLast) clip = "last_pour.mp3";
-      else if (step.pourNumber === 2) clip = "pour_2.mp3";
-      else if (step.pourNumber === 3) clip = "pour_3.mp3";
-      else if (step.pourNumber === 4) clip = "pour_4.mp3";
-      else if (step.pourNumber === 5) clip = "pour_5.mp3";
+      const clip = step.isBloom ? "bloom.mp3" : (isLast ? "last_pour.mp3" : (POUR_CLIPS[step.pourNumber] || "pour_1.mp3"));
       AudioModule.playHumanVoice(clip);
     }, 320);
   }
@@ -103,11 +95,8 @@
     isPaused = false;
     isOvertime = false;
     startTime = Date.now() - (elapsedBeforePause * 1000);
-
     const step = steps[currentStepIndex];
-    if (step && elapsedBeforePause === 0) {
-      playStepSound(step, currentStepIndex === steps.length - 1);
-    }
+    if (step && elapsedBeforePause === 0) playStepSound(step, currentStepIndex === steps.length - 1);
     clearInterval(timerInterval);
     timerInterval = setInterval(tick, 100);
   }
@@ -142,7 +131,7 @@
       onFinishCallback({
         recipe: currentRecipe,
         actualTime: finalElapsed,
-        targetTime: currentRecipe.totalTime,
+        targetTime: currentRecipe ? currentRecipe.totalTime : 180,
         overtime: isOvertime
       });
     }
@@ -152,8 +141,6 @@
     if (!isRunning) return;
     const elapsed = getElapsedSeconds();
     const totalTime = currentRecipe ? currentRecipe.totalTime : 180;
-
-    // Detecção de Overtime
     if (elapsed >= totalTime) {
       isOvertime = true;
       if (elapsed >= totalTime + MAX_OVERTIME) {
@@ -161,8 +148,6 @@
         return;
       }
     }
-
-    // Avanço de etapa durante o tempo regular
     if (!isOvertime && currentStepIndex < steps.length - 1) {
       const nextStep = steps[currentStepIndex + 1];
       if (elapsed >= nextStep.start) {
@@ -174,18 +159,16 @@
   }
 
   function getElapsedSeconds() {
-    if (!isRunning) return elapsedBeforePause;
-    return Math.floor((Date.now() - startTime) / 1000);
+    return isRunning ? Math.floor((Date.now() - startTime) / 1000) : elapsedBeforePause;
   }
 
   function notifyRender() {
-    const elapsed = getElapsedSeconds();
     const data = {
       recipe: currentRecipe,
       steps,
       currentStep: steps[currentStepIndex] || null,
       currentStepIndex,
-      elapsed,
+      elapsed: getElapsedSeconds(),
       totalTime: currentRecipe ? currentRecipe.totalTime : 180,
       isRunning,
       isPaused,
@@ -200,7 +183,7 @@
     pause,
     stop,
     finishManual,
-    onRender: (fn) => renderListeners.push(fn),
+    onRender: fn => renderListeners.push(fn),
     getState: () => ({ isRunning, isPaused, isOvertime })
   };
 });
