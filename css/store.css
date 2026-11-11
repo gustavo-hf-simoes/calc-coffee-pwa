@@ -1,0 +1,106 @@
+/**
+ * Calc Coffee - Curadoria Especial & Catálogo de Cafés/Acessórios
+ * Arquitetura modular de estilos (< 120 linhas)
+ */
+
+.shop-categories {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.shop-categories::-webkit-scrollbar { display: none; }
+
+.shop-category-btn {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.shop-category-btn:hover { border-color: var(--coffee-terracotta); }
+.shop-category-btn.active {
+  background: var(--coffee-dark);
+  color: #fff;
+  border-color: var(--coffee-dark);
+}
+
+.products-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.product-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.product-card:active { transform: scale(0.99); }
+
+.product-tag {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--coffee-terracotta);
+  background: var(--coffee-terracotta-soft);
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  display: inline-block;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.product-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-heading);
+  margin-bottom: 2px;
+}
+.product-roaster { font-size: 12px; color: var(--text-secondary); }
+
+.product-notes {
+  font-size: 12px;
+  color: var(--text-heading);
+  background: var(--bg-subtle);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  margin: 10px 0;
+  line-height: 1.4;
+}
+
+.product-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--border-light);
+  padding-top: 10px;
+  margin-top: 6px;
+}
+.product-price { font-size: 16px; font-weight: 900; color: var(--coffee-dark); }
+
+.btn-buy {
+  background: var(--coffee-dark);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.btn-buy:active { opacity: 0.9; }

@@ -1,6 +1,6 @@
 /**
  * Calc Coffee - Motor Central do Cronômetro de Bancada (Core)
- * Suporte a overtime contínuo (+120s máx), alertas acústicos e parada manual
+ * Suporte a overtime contínuo (+120s máx), alertas acústicos, pular passo e reset
  */
 
 (function (root, factory) {
@@ -40,49 +40,39 @@
         pourNumber: item.pourNumber || idx
       }));
     }
+    const bTime = recipe.bloom ? recipe.bloom.time : 35;
+    const bWater = recipe.bloom ? recipe.bloom.water : 50;
     const res = [{
       index: 0,
       name: "Pré-Infusão (Bloom)",
       subtitle: "Umedeça todo o pó em espiral para liberar os gases (CO₂)",
-      start: 0,
-      end: recipe.bloom.time,
-      duration: recipe.bloom.time,
-      added: recipe.bloom.water,
-      targetTotal: recipe.bloom.water,
-      isBloom: true
+      start: 0, end: bTime, duration: bTime, added: bWater, targetTotal: bWater, isBloom: true
     }];
     (recipe.pours || []).forEach((pour, idx) => {
       res.push({
         index: idx + 1,
         name: `Despejo ${pour.pourNumber}`,
         subtitle: `Despeje ${pour.added} ml de forma contínua em círculos lentos`,
-        start: pour.start,
-        end: pour.end,
-        duration: pour.duration,
-        added: pour.added,
-        targetTotal: pour.totalWater,
-        isBloom: false,
-        pourNumber: pour.pourNumber
+        start: pour.start, end: pour.end, duration: pour.duration, added: pour.added,
+        targetTotal: pour.totalWater, isBloom: false, pourNumber: pour.pourNumber
       });
     });
     return res;
   }
 
   function playStepSound(step, isLast) {
+    if (!step) return;
     AudioModule.playStepAlert();
     setTimeout(() => {
       const clip = step.isBloom ? "bloom.mp3" : (isLast ? "last_pour.mp3" : (POUR_CLIPS[step.pourNumber] || "pour_1.mp3"));
-      AudioModule.playHumanVoice(clip);
+      AudioModule.playHumanVoice(clip, step.subtitle);
     }, 320);
   }
 
   function loadRecipe(recipe, onFinish) {
     stop();
     currentRecipe = recipe;
-    steps = buildSteps(recipe);
-    currentStepIndex = 0;
-    elapsedBeforePause = 0;
-    isOvertime = false;
+    steps = recipe ? buildSteps(recipe) : [];
     onFinishCallback = onFinish;
     notifyRender();
   }
@@ -99,10 +89,12 @@
     if (step && elapsedBeforePause === 0) playStepSound(step, currentStepIndex === steps.length - 1);
     clearInterval(timerInterval);
     timerInterval = setInterval(tick, 100);
+    notifyRender();
   }
 
   function pause() {
     if (!isRunning) return;
+    elapsedBeforePause = getElapsedSeconds();
     isRunning = false;
     isPaused = true;
     clearInterval(timerInterval);
@@ -123,16 +115,31 @@
     notifyRender();
   }
 
+  function skipStep() {
+    if (!steps || steps.length === 0) return;
+    if (currentStepIndex < steps.length - 1) {
+      currentStepIndex++;
+      const nextStep = steps[currentStepIndex];
+      if (isRunning) startTime = Date.now() - (nextStep.start * 1000);
+      else elapsedBeforePause = nextStep.start;
+      playStepSound(nextStep, currentStepIndex === steps.length - 1);
+      notifyRender();
+    } else {
+      finishManual();
+    }
+  }
+
   function finishManual() {
     const finalElapsed = getElapsedSeconds();
+    const wasOvertime = isOvertime;
     stop();
-    AudioModule.playHumanVoice("finish.mp3");
+    AudioModule.playHumanVoice("finish.mp3", "Extração concluída com sucesso. Bom café!");
     if (typeof onFinishCallback === "function") {
       onFinishCallback({
         recipe: currentRecipe,
         actualTime: finalElapsed,
         targetTime: currentRecipe ? currentRecipe.totalTime : 180,
-        overtime: isOvertime
+        overtime: wasOvertime
       });
     }
   }
@@ -143,10 +150,7 @@
     const totalTime = currentRecipe ? currentRecipe.totalTime : 180;
     if (elapsed >= totalTime) {
       isOvertime = true;
-      if (elapsed >= totalTime + MAX_OVERTIME) {
-        finishManual();
-        return;
-      }
+      if (elapsed >= totalTime + MAX_OVERTIME) { finishManual(); return; }
     }
     if (!isOvertime && currentStepIndex < steps.length - 1) {
       const nextStep = steps[currentStepIndex + 1];
@@ -178,11 +182,7 @@
   }
 
   return {
-    loadRecipe,
-    start,
-    pause,
-    stop,
-    finishManual,
+    loadRecipe, start, pause, stop, reset: stop, skipStep, finishManual,
     onRender: fn => renderListeners.push(fn),
     getState: () => ({ isRunning, isPaused, isOvertime })
   };

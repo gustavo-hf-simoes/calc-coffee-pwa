@@ -7,20 +7,26 @@
   if (typeof module === "object" && module.exports) {
     module.exports = factory(
       require("./coach/diagnostic.js"),
-      require("./coach/streamer.js")
+      require("./coach/streamer.js"),
+      require("./coach/history.js")
     );
   } else {
     root.DialInCoach = factory(
       root.CoachDiagnostic,
-      root.CoachStreamer
+      root.CoachStreamer,
+      root.CoffeeHistory
     );
   }
-})(typeof self !== "undefined" ? self : this, function (DiagnosticModule, StreamerModule) {
+})(typeof self !== "undefined" ? self : this, function (DiagnosticModule, StreamerModule, HistoryModule) {
 
   return {
     estimateEY: DiagnosticModule.estimateEY,
+    estimateExtractionYield: DiagnosticModule.estimateEY,
     diagnose: DiagnosticModule.diagnose,
     streamText: StreamerModule.streamText,
-    stopStreaming: StreamerModule.stopStreaming
+    stopStreaming: StreamerModule.stopStreaming,
+    saveToHistory: (entry) => (HistoryModule ? HistoryModule.saveToHistory(entry) : null),
+    getHistory: () => (HistoryModule ? HistoryModule.getHistory() : []),
+    clearHistory: () => (HistoryModule ? HistoryModule.clearHistory() : null)
   };
 });

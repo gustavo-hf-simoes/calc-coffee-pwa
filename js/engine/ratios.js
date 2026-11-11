@@ -79,10 +79,24 @@
     }
   };
 
+  function getRoastForProfile(profileKey) {
+    if (profileKey === "exotico") return "light";
+    if (profileKey === "gourmet") return "dark";
+    return "medium";
+  }
+
+  function getProfileForRoast(roastKey) {
+    if (roastKey === "light") return "exotico";
+    if (roastKey === "dark") return "gourmet";
+    return "classico";
+  }
+
   return {
     RATIOS,
     PROFILES,
     getRatioValue: (key) => RATIOS[key] || 15,
-    getProfile: (key) => PROFILES[key] || PROFILES.classico
+    getProfile: (key) => PROFILES[key] || PROFILES.classico,
+    getRoastForProfile,
+    getProfileForRoast
   };
 });

@@ -11,9 +11,7 @@
 <body>
   <header class="app-header">
     <div class="brand-wrapper">
-      <div class="brand-icon-box">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3"/></svg>
-      </div>
+      <div class="brand-icon-box"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3"/></svg></div>
       <div class="brand-title">Calc<span>Coffee</span></div>
     </div>
     <div class="wakelock-pill" id="wakelock-pill">
@@ -21,7 +19,6 @@
       <span>Tela Ativa</span>
     </div>
   </header>
-
   <main class="container">
     <!-- VIEW 1: PREPARO -->
     <section id="view-brew" class="view-section active">
@@ -29,73 +26,35 @@
         <button id="tab-mode-custom" class="preset-btn active">Personalizado</button>
         <button id="tab-mode-champions" class="preset-btn">Receitas dos Campeões</button>
       </div>
-
       <div id="section-custom-params">
         <div class="card">
           <strong style="font-size:13px; color:var(--text-heading);">Método de Extração</strong>
           <div class="methods-grid">
-            <div class="method-card active" data-method="MELITTA"><div class="method-name">Melitta</div></div>
-            <div class="method-card" data-method="V60"><div class="method-name">Hario V60</div></div>
-            <div class="method-card" data-method="KOAR"><div class="method-name">Koar</div></div>
-            <div class="method-card" data-method="KALITA"><div class="method-name">Kalita Wave</div></div>
-            <div class="method-card" data-method="CHEMEX"><div class="method-name">Chemex</div></div>
+            <div class="method-card active" data-method="MELITTA"><div class="method-icon-wrap"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16l-3 13H7L4 5z"/><path d="M7 18h10v3H7z"/><line x1="19" y1="9" x2="21" y2="13"/></svg></div><div class="method-name">Melitta</div><div class="method-tag">Fundo Reto</div></div>
+            <div class="method-card" data-method="V60"><div class="method-icon-wrap"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16l-6 14H10L4 4z"/><path d="M10 18h4v3h-4z"/><line x1="8" y1="8" x2="16" y2="8"/></svg></div><div class="method-name">Hario V60</div><div class="method-tag">Cônico</div></div>
+            <div class="method-card" data-method="KOAR"><div class="method-icon-wrap"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14l-5 14h-4L5 4z"/><line x1="9" y1="7" x2="9" y2="15"/><line x1="12" y1="7" x2="12" y2="15"/><line x1="15" y1="7" x2="15" y2="15"/><path d="M9 18h6v3H9z"/></svg></div><div class="method-name">Koar</div><div class="method-tag">Brasil</div></div>
+            <div class="method-card" data-method="KALITA"><div class="method-icon-wrap"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16l-3 12H7L4 6z"/><circle cx="10" cy="18" r="0.75" fill="currentColor"/><circle cx="12" cy="18" r="0.75" fill="currentColor"/><circle cx="14" cy="18" r="0.75" fill="currentColor"/><path d="M6 18h12v3H6z"/></svg></div><div class="method-name">Kalita Wave</div><div class="method-tag">Ondulado</div></div>
+            <div class="method-card" data-method="CHEMEX"><div class="method-icon-wrap"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l-4 8 5 10H5l5-10-4-8z"/><rect x="9" y="10" width="6" height="3" rx="1"/></svg></div><div class="method-name">Chemex</div><div class="method-tag">Clareza</div></div>
           </div>
+          <div class="method-info-banner" id="method-physics-banner"><strong id="method-physics-title">Melitta:</strong> <span id="method-physics-desc">Filtro cônico com fluxo equilibrado e extração uniforme.</span></div>
         </div>
-
         <div class="card">
-          <div class="input-row">
-            <label style="font-size:12px; font-weight:700;">Água Total (ml)</label>
-            <input type="number" id="input-water" class="input-number" style="width:110px;" value="300" step="10">
-          </div>
-          <div class="input-row">
-            <label style="font-size:12px; font-weight:700;">Proporção (Ratio)</label>
-            <select id="select-ratio" class="select" style="width:110px;">
-              <option value="1:10">1:10</option><option value="1:11">1:11</option><option value="1:12">1:12</option><option value="1:13">1:13</option><option value="1:14">1:14</option><option value="1:15" selected>1:15</option><option value="1:16">1:16</option><option value="1:17">1:17</option><option value="1:18">1:18</option><option value="1:19">1:19</option><option value="1:20">1:20</option>
-            </select>
-          </div>
-          <div class="input-row">
-            <label style="font-size:12px; font-weight:700;">Perfil de Extração</label>
-            <select id="select-profile" class="select" style="width:170px;">
-              <option value="gourmet">Gourmet / Intenso</option><option value="classico" selected>Clássico Equilibrado</option><option value="frutado">Notas Frutadas & Cítricas</option><option value="floral">Acidez Viva & Floral</option><option value="exotico">Exótico & Anaeróbico</option>
-            </select>
-          </div>
-          <div class="input-row" style="margin-bottom:0;">
-            <label style="font-size:12px; font-weight:700;">Ponto da Torra</label>
-            <select id="select-roast" class="select" style="width:110px;">
-              <option value="light">Clara</option><option value="medium" selected>Média</option><option value="dark">Escura</option>
-            </select>
-          </div>
+          <div class="input-row"><label style="font-size:12px; font-weight:700;">Água Total (ml)</label><input type="number" id="input-water" class="input-number" style="width:110px;" value="300" step="10"></div>
+          <div class="volume-steppers"><button class="stepper-btn" data-water="200">200ml</button><button class="stepper-btn" data-water="250">250ml</button><button class="stepper-btn" data-water="300">300ml</button><button class="stepper-btn" data-water="+50">+50ml</button></div>
+          <div class="input-row"><label style="font-size:12px; font-weight:700;">Proporção (Ratio)</label><select id="select-ratio" class="select" style="width:110px;"><option value="1:10">1:10</option><option value="1:11">1:11</option><option value="1:12">1:12</option><option value="1:13">1:13</option><option value="1:14">1:14</option><option value="1:15" selected>1:15</option><option value="1:16">1:16</option><option value="1:17">1:17</option><option value="1:18">1:18</option><option value="1:19">1:19</option><option value="1:20">1:20</option></select></div>
+          <div class="input-row"><label style="font-size:12px; font-weight:700;">Perfil de Extração</label><select id="select-profile" class="select" style="width:170px;"><option value="gourmet">Gourmet / Intenso</option><option value="classico" selected>Clássico Equilibrado</option><option value="frutado">Notas Frutadas & Cítricas</option><option value="floral">Acidez Viva & Floral</option><option value="exotico">Exótico & Anaeróbico</option></select></div>
+          <div class="input-row" style="margin-bottom:0;"><label style="font-size:12px; font-weight:700;">Ponto da Torra</label><select id="select-roast" class="select" style="width:110px;"><option value="light">Clara</option><option value="medium" selected>Média</option><option value="dark">Escura</option></select></div>
         </div>
       </div>
-
       <div id="section-champions-params" style="display:none;">
         <div class="card" style="display:flex; flex-direction:column; gap:8px;">
-          <div class="champion-card-item active" data-champ-id="tetsu-4-6">
-            <div style="display:flex; align-items:center;">
-              <div class="champ-radio"></div>
-              <div><strong style="font-size:13px;">Método 4:6 (Tetsu Kasuya)</strong><div style="font-size:11px; color:var(--text-secondary);">Brewers Cup 2016 • Hario V60 • Moagem grossa</div></div>
-            </div>
-          </div>
-          <div class="champion-card-item" data-champ-id="boram-um">
-            <div style="display:flex; align-items:center;">
-              <div class="champ-radio"></div>
-              <div><strong style="font-size:13px;">Receita de Ouro (Boram Um)</strong><div style="font-size:11px; color:var(--text-secondary);">Campeão Mundial 2023 • Hario V60 • Despejos gentis</div></div>
-            </div>
-          </div>
-          <div class="champion-card-item" data-champ-id="leo-moco">
-            <div style="display:flex; align-items:center;">
-              <div class="champ-radio"></div>
-              <div><strong style="font-size:13px;">Pulsos Rápidos (Léo Moço)</strong><div style="font-size:11px; color:var(--text-secondary);">Tetracampeão Brasileiro • Koar • Corpo denso</div></div>
-            </div>
-          </div>
+          <div class="champion-card-item active" data-champ-id="tetsu-4-6"><div style="display:flex; align-items:center;"><div class="champ-radio"></div><div><strong style="font-size:13px;">Método 4:6 (Tetsu Kasuya)</strong><div style="font-size:11px; color:var(--text-secondary);">Brewers Cup 2016 • Hario V60 • Moagem grossa</div></div></div></div>
+          <div class="champion-card-item" data-champ-id="boram-um"><div style="display:flex; align-items:center;"><div class="champ-radio"></div><div><strong style="font-size:13px;">Receita de Ouro (Boram Um)</strong><div style="font-size:11px; color:var(--text-secondary);">Campeão Mundial 2023 • Hario V60 • Despejos gentis</div></div></div></div>
+          <div class="champion-card-item" data-champ-id="leo-moco"><div style="display:flex; align-items:center;"><div class="champ-radio"></div><div><strong style="font-size:13px;">Pulsos Rápidos (Léo Moço)</strong><div style="font-size:11px; color:var(--text-secondary);">Tetracampeão Brasileiro • Koar • Corpo denso</div></div></div></div>
         </div>
       </div>
-
       <div class="card" style="border-color:var(--coffee-dark);">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong id="sum-method-name" style="font-size:15px; color:var(--text-heading);">Melitta</strong>
-          <span style="font-size:10px; font-weight:800; color:var(--coffee-terracotta);">CALCULADO PELO COPILOTO</span>
-        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;"><strong id="sum-method-name" style="font-size:15px; color:var(--text-heading);">Melitta</strong><span style="font-size:10px; font-weight:800; color:var(--coffee-terracotta);">CALCULADO PELO COPILOTO</span></div>
         <div class="summary-grid">
           <div class="summary-item"><div class="summary-label">Café em Pó</div><div class="summary-value" id="sum-coffee">20.0</div><div class="summary-unit">gramas</div></div>
           <div class="summary-item"><div class="summary-label">Água Total</div><div class="summary-value" id="sum-water">300</div><div class="summary-unit">ml</div></div>
@@ -116,24 +75,27 @@
         <div id="timer-overtime-badge" class="overtime-badge" style="display:none;">⚠️ TEMPO EXCEDIDO (CONTINUE DRENANDO)</div>
         <div class="timer-progress-bar"><div class="timer-progress-fill" id="timer-progress-fill"></div></div>
       </div>
-
       <div class="card" style="padding:12px;">
         <strong style="font-size:13px; color:var(--text-heading);">Roteiro de Despejos</strong>
         <div class="steps-list" id="timer-steps-container"></div>
         <div class="timer-controls-grid">
           <button id="btn-timer-play" class="btn-primary" style="margin-top:0;">Iniciar Preparo</button>
           <button id="btn-timer-pause" class="btn-secondary" style="display:none;">Pausar</button>
-          <button id="btn-timer-finish" class="btn-finish-brew">Concluir Extração</button>
+          <button id="btn-timer-skip" class="btn-secondary">Pular Passo ❯❯</button>
         </div>
+        <button id="btn-timer-finish" class="btn-finish-brew">Concluir Extração</button>
+        <button id="btn-timer-reset" class="btn-secondary" style="width:100%; margin-top:8px;">Reiniciar Preparo</button>
       </div>
-
       <div class="card" style="padding:10px; display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:12px; font-weight:700;">Modo de Áudio</span>
-        <select id="select-audio-mode" class="select" style="width:auto; padding:6px 10px; font-size:12px;">
-          <option value="voice-chime" selected>Voz de Barista & Sino Zen</option>
-          <option value="chime-only">Apenas Sino Acústico</option>
-          <option value="silent">Silencioso</option>
-        </select>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:12px; font-weight:700;">Áudio</span>
+          <select id="select-audio-mode" class="select" style="width:auto; padding:6px 10px; font-size:12px;">
+            <option value="voice-chime" selected>Voz & Sino Zen</option>
+            <option value="chime-only">Apenas Sino</option>
+            <option value="silent">Silencioso</option>
+          </select>
+        </div>
+        <button id="btn-test-voice" type="button" class="stepper-btn" style="padding:6px 10px; font-weight:700;">Ouvir Demonstração ▶</button>
       </div>
     </section>
 
@@ -153,6 +115,28 @@
         <div class="ai-header-tag">🤖 Diagnóstico do Copiloto IA</div>
         <div id="coach-ai-response-content" class="ai-streaming-content"></div>
       </div>
+      <div class="card" style="margin-top:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:13px; color:var(--text-heading);">Diário de Extrações</strong>
+          <div style="display:flex; align-items:center;"><span style="font-size:10px; font-weight:700; color:var(--text-muted);">LOCAL</span><button id="btn-clear-history" class="btn-subtle" style="font-size: 11px; margin-left: 8px;">Limpar</button></div>
+        </div>
+        <div class="history-feed" id="history-list-container"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: CURADORIA -->
+    <section id="view-store" class="view-section">
+      <div class="card" style="border-left:4px solid var(--coffee-dark);">
+        <div style="font-size:11px; font-weight:800; color:var(--coffee-terracotta); text-transform:uppercase;">Curadoria Especial</div>
+        <h2 style="font-size:15px; margin:4px 0 6px;">Cafés Especiais & Equipamentos</h2>
+        <p style="font-size:12px; color:var(--text-secondary); margin:0;">Cupom exclusivo 10% OFF: <strong>CALCCOFFEE10</strong></p>
+      </div>
+      <div class="shop-categories">
+        <button class="shop-category-btn active" data-category="all">Todos</button>
+        <button class="shop-category-btn" data-category="beans">Grãos Especiais</button>
+        <button class="shop-category-btn" data-category="gear">Moedores & Acessórios</button>
+      </div>
+      <div class="products-grid" id="products-feed"></div>
     </section>
   </main>
 
@@ -169,6 +153,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2a6 6 0 0 1 6 6c0 3-2 5.5-4 7v3h-4v-3c-2-1.5-4-4-4-7a6 6 0 0 1 6-6z"/><line x1="9" y1="21" x2="15" y2="21"/></svg>
       <div class="nav-label">Copiloto IA</div>
     </button>
+    <button class="nav-item" data-tab="store">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <div class="nav-label">Curadoria</div>
+    </button>
   </nav>
 
   <script src="js/engine/methods.js?v=2.4.0"></script>
@@ -177,15 +165,20 @@
   <script src="js/engine/calculator.js?v=2.4.0"></script>
   <script src="js/engine.js?v=2.4.0"></script>
   <script src="js/timer/audio.js?v=2.4.0"></script>
+  <script src="js/timer/speech.js?v=2.4.0"></script>
   <script src="js/timer/wakelock.js?v=2.4.0"></script>
   <script src="js/timer/core.js?v=2.4.0"></script>
   <script src="js/timer.js?v=2.4.0"></script>
   <script src="js/coach/diagnostic.js?v=2.4.0"></script>
   <script src="js/coach/streamer.js?v=2.4.0"></script>
+  <script src="js/coach/history.js?v=2.4.0"></script>
   <script src="js/dialin-coach.js?v=2.4.0"></script>
+  <script src="js/store.js?v=2.4.0"></script>
+  <script src="js/analytics.js?v=2.4.0"></script>
   <script src="js/ui/brew-view.js?v=2.4.0"></script>
   <script src="js/ui/timer-view.js?v=2.4.0"></script>
   <script src="js/ui/coach-view.js?v=2.4.0"></script>
+  <script src="js/ui/store-view.js?v=2.4.0"></script>
   <script src="js/ui/nav.js?v=2.4.0"></script>
   <script src="js/app.js?v=2.4.0"></script>
 </body>

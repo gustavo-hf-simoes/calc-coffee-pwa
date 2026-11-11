@@ -1,5 +1,6 @@
 /**
- * Calc Coffee - Cards, Presets, Seletores e Grade Resumo
+ * Calc Coffee - Cards, Métodos, Presets e Resumo da Extração
+ * Design System Clean Scandinavian (< 200 linhas)
  */
 
 .card {
@@ -42,8 +43,6 @@
   box-shadow: var(--shadow-sm);
 }
 
-.preset-btn svg { width: 14px; height: 14px; }
-
 /* Grid de Métodos */
 .methods-grid {
   display: grid;
@@ -56,31 +55,56 @@
   background: var(--bg-surface);
   border: 1.5px solid var(--border-light);
   border-radius: var(--radius-md);
-  padding: 12px 8px;
+  padding: 10px 6px;
   text-align: center;
   cursor: pointer;
   transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 .method-card:hover { border-color: var(--coffee-terracotta); }
+.method-card.active { border-color: var(--coffee-dark); background: var(--coffee-light); }
+.method-icon-wrap { display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+.method-icon-wrap svg { width: 22px; height: 22px; stroke: var(--coffee-dark); }
+.method-name { font-size: 12px; font-weight: 800; color: var(--text-heading); }
+.method-tag { font-size: 10px; font-weight: 700; color: var(--coffee-terracotta); margin-top: 2px; }
 
-.method-card.active {
-  border-color: var(--coffee-dark);
-  background: var(--coffee-light);
-}
-
-.method-icon-box svg {
-  width: 24px;
-  height: 24px;
-  stroke: var(--coffee-dark);
-}
-
-.method-name {
+/* Banner de Física de Extração */
+.method-info-banner {
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
   font-size: 12px;
-  font-weight: 800;
-  color: var(--text-heading);
-  margin-top: 4px;
+  border-left: 3px solid var(--coffee-terracotta);
+  line-height: 1.4;
+  margin-top: 10px;
 }
+.method-info-banner strong { color: var(--text-heading); }
+
+/* Steppers Rápidos de Volume */
+.volume-steppers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 6px 0 12px 0;
+}
+
+.stepper-btn {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 7px 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+}
+.stepper-btn:hover, .stepper-btn:active { border-color: var(--coffee-terracotta); color: var(--coffee-dark); }
 
 /* Card dos Campeões */
 .champion-card-item {
@@ -91,24 +115,9 @@
   transition: all 0.2s;
 }
 
-.champion-card-item.active {
-  border-color: var(--coffee-dark);
-  background: var(--coffee-light);
-}
-
-.champ-radio {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 2px solid var(--text-muted);
-  margin-right: 8px;
-}
-
-.champion-card-item.active .champ-radio {
-  border-color: var(--coffee-dark);
-  background: var(--coffee-dark);
-  box-shadow: inset 0 0 0 3px #fff;
-}
+.champion-card-item.active { border-color: var(--coffee-dark); background: var(--coffee-light); }
+.champ-radio { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--text-muted); margin-right: 8px; }
+.champion-card-item.active .champ-radio { border-color: var(--coffee-dark); background: var(--coffee-dark); box-shadow: inset 0 0 0 3px #fff; }
 
 /* Inputs & Selects */
 .input-row {
@@ -129,12 +138,9 @@
   font-size: 13px;
   outline: none;
 }
+.select:focus, .input-number:focus { border-color: var(--coffee-terracotta); }
 
-.select:focus, .input-number:focus {
-  border-color: var(--coffee-terracotta);
-}
-
-/* Grade Resumo (4 Colunas) */
+/* Grade Resumo */
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -148,25 +154,9 @@
   padding: 8px 4px;
   text-align: center;
 }
-
-.summary-label {
-  font-size: 10px;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  font-weight: 800;
-}
-
-.summary-value {
-  font-size: 16px;
-  font-weight: 900;
-  color: var(--coffee-dark);
-  margin: 2px 0;
-}
-
-.summary-unit {
-  font-size: 9px;
-  color: var(--text-secondary);
-}
+.summary-label { font-size: 10px; text-transform: uppercase; color: var(--text-muted); font-weight: 800; }
+.summary-value { font-size: 16px; font-weight: 900; color: var(--coffee-dark); margin: 2px 0; }
+.summary-unit { font-size: 9px; color: var(--text-secondary); }
 
 .btn-primary {
   width: 100%;
@@ -185,5 +175,4 @@
   box-shadow: var(--shadow-md);
   transition: all 0.2s;
 }
-
 .btn-primary:active { transform: scale(0.98); }

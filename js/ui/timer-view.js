@@ -11,6 +11,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
 
   let onBrewFinishCallback = null;
+  let activeRecipe = null;
 
   function init(onBrewFinish) {
     onBrewFinishCallback = onBrewFinish;
@@ -19,16 +20,39 @@
     const btnPlay = document.getElementById("btn-timer-play");
     const btnPause = document.getElementById("btn-timer-pause");
     const btnFinish = document.getElementById("btn-timer-finish");
+    const btnReset = document.getElementById("btn-timer-reset");
+    const btnSkip = document.getElementById("btn-timer-skip");
+    const btnTestVoice = document.getElementById("btn-test-voice");
 
     if (btnPlay) {
-      btnPlay.addEventListener("click", () => BrewTimer.start());
+      btnPlay.addEventListener("click", () => {
+        BrewTimer.start();
+        if (typeof CoffeeAnalytics !== "undefined" && CoffeeAnalytics.trackBrewStart) {
+          CoffeeAnalytics.trackBrewStart({
+            method: activeRecipe ? activeRecipe.methodName : "Melitta",
+            water: activeRecipe ? activeRecipe.water : 300,
+            coffee: activeRecipe ? activeRecipe.coffee : 20
+          });
+        }
+      });
     }
     if (btnPause) {
       btnPause.addEventListener("click", () => BrewTimer.pause());
     }
     if (btnFinish) {
-      btnFinish.addEventListener("click", () => {
-        BrewTimer.finishManual();
+      btnFinish.addEventListener("click", () => BrewTimer.finishManual());
+    }
+    if (btnReset) {
+      btnReset.addEventListener("click", () => BrewTimer.reset());
+    }
+    if (btnSkip) {
+      btnSkip.addEventListener("click", () => BrewTimer.skipStep());
+    }
+    if (btnTestVoice) {
+      btnTestVoice.addEventListener("click", () => {
+        if (typeof TimerAudio !== "undefined" && TimerAudio.playVoiceDemo) {
+          TimerAudio.playVoiceDemo();
+        }
       });
     }
 
@@ -41,14 +65,23 @@
   }
 
   function loadRecipe(recipe) {
+    activeRecipe = recipe;
     BrewTimer.loadRecipe(recipe, (finishData) => {
+      if (typeof CoffeeAnalytics !== "undefined" && CoffeeAnalytics.trackBrewFinish) {
+        CoffeeAnalytics.trackBrewFinish({
+          method: finishData.recipe ? finishData.recipe.methodName : "Filtrado",
+          actualTime: finishData.actualTime,
+          targetTime: finishData.targetTime,
+          overtime: finishData.overtime
+        });
+      }
       if (typeof onBrewFinishCallback === "function") {
         onBrewFinishCallback(finishData);
       }
     });
 
     const elTitle = document.getElementById("timer-recipe-title");
-    if (elTitle) {
+    if (elTitle && recipe) {
       elTitle.innerText = `${recipe.profileName || recipe.methodName} • ${recipe.water}ml (${recipe.ratio})`;
     }
   }
@@ -66,8 +99,7 @@
       const min = Math.floor(data.elapsed / 60);
       const sec = data.elapsed % 60;
       elClock.innerText = `${min < 10 ? "0" : ""}${min}:${sec < 10 ? "0" : ""}${sec}`;
-      
-      // Controle do estado Overtime (Alerta visual piscante)
+
       if (data.isOvertime) {
         elClock.classList.add("overtime");
         if (elOvertime) elOvertime.style.display = "inline-flex";
@@ -88,13 +120,8 @@
     }
 
     if (btnPlay && btnPause) {
-      if (data.isRunning) {
-        btnPlay.style.display = "none";
-        btnPause.style.display = "block";
-      } else {
-        btnPlay.style.display = "block";
-        btnPause.style.display = "none";
-      }
+      btnPlay.style.display = data.isRunning ? "none" : "block";
+      btnPause.style.display = data.isRunning ? "block" : "none";
     }
 
     renderStepsList(data.steps, data.currentStepIndex);
@@ -102,7 +129,7 @@
 
   function renderStepsList(steps, activeIdx) {
     const container = document.getElementById("timer-steps-container");
-    if (!container) return;
+    if (!container || !Array.isArray(steps)) return;
 
     container.innerHTML = steps.map((s, idx) => {
       let statusClass = "";

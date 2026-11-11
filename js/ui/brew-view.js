@@ -10,17 +10,18 @@
   }
 })(typeof self !== "undefined" ? self : this, function () {
 
-  let currentState = {
-    mode: "custom", // 'custom' | 'champions'
-    method: "MELITTA",
-    profile: "classico",
-    ratio: "1:15",
-    water: 300,
-    roast: "medium",
-    grind: "medium",
-    selectedChampion: "tetsu-4-6"
+  const METHOD_PHYSICS = {
+    MELITTA: { title: "Melitta:", desc: "Filtro trapezoidal com fluxo equilibrado e extração uniforme." },
+    V60: { title: "Hario V60:", desc: "Filtro cônico com ranhuras espirais a 60° para acidez brilhante e clareza." },
+    KOAR: { title: "Koar:", desc: "Filtro cônico com 16 sulcos em relevo para fluxo veloz e corpo aveludado." },
+    KALITA: { title: "Kalita Wave:", desc: "Base plana com 3 furos e filtro ondulado para extração homogênea e doçura." },
+    CHEMEX: { title: "Chemex:", desc: "Filtro de papel grosso de alta retenção para xícara cristalina." }
   };
 
+  let currentState = {
+    mode: "custom", method: "MELITTA", profile: "classico",
+    ratio: "1:15", water: 300, roast: "medium", grind: "medium", selectedChampion: "tetsu-4-6"
+  };
   let onStartBrewCallback = null;
 
   function init(onStartBrew) {
@@ -29,7 +30,9 @@
     bindMethodCards();
     bindChampionCards();
     bindSelects();
+    bindVolumeSteppers();
     bindStartButton();
+    updatePhysicsBanner(currentState.method);
     updateRecipe();
   }
 
@@ -38,7 +41,6 @@
     const btnChamps = document.getElementById("tab-mode-champions");
     const secCustom = document.getElementById("section-custom-params");
     const secChamps = document.getElementById("section-champions-params");
-
     if (!btnCustom || !btnChamps) return;
 
     btnCustom.addEventListener("click", () => {
@@ -61,29 +63,50 @@
   }
 
   function bindMethodCards() {
-    document.querySelectorAll(".method-card").forEach(card => {
+    document.querySelectorAll(".method-card").forEach((card) => {
       card.addEventListener("click", () => {
-        document.querySelectorAll(".method-card").forEach(c => c.classList.remove("active"));
+        document.querySelectorAll(".method-card").forEach((c) => c.classList.remove("active"));
         card.classList.add("active");
         currentState.method = card.dataset.method;
         const defaults = CoffeeEngine.getMethodDefaults(currentState.method);
         if (defaults) {
           currentState.water = defaults.water;
           currentState.ratio = defaults.ratio;
-          const elWater = document.getElementById("input-water");
-          const elRatio = document.getElementById("select-ratio");
-          if (elWater) elWater.value = defaults.water;
-          if (elRatio) elRatio.value = defaults.ratio;
+          const elW = document.getElementById("input-water");
+          const elR = document.getElementById("select-ratio");
+          if (elW) elW.value = defaults.water;
+          if (elR) elR.value = defaults.ratio;
         }
+        updatePhysicsBanner(currentState.method);
+        updateRecipe();
+      });
+    });
+  }
+
+  function updatePhysicsBanner(methodKey) {
+    const b = METHOD_PHYSICS[methodKey] || METHOD_PHYSICS.MELITTA;
+    const elT = document.getElementById("method-physics-title");
+    const elD = document.getElementById("method-physics-desc");
+    if (elT) elT.innerText = b.title;
+    if (elD) elD.innerText = b.desc;
+  }
+
+  function bindVolumeSteppers() {
+    document.querySelectorAll(".volume-steppers .stepper-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-water");
+        currentState.water = val === "+50" ? (currentState.water || 300) + 50 : Number(val) || 300;
+        const elW = document.getElementById("input-water");
+        if (elW) elW.value = currentState.water;
         updateRecipe();
       });
     });
   }
 
   function bindChampionCards() {
-    document.querySelectorAll(".champion-card-item").forEach(card => {
+    document.querySelectorAll(".champion-card-item").forEach((card) => {
       card.addEventListener("click", () => {
-        document.querySelectorAll(".champion-card-item").forEach(c => c.classList.remove("active"));
+        document.querySelectorAll(".champion-card-item").forEach((c) => c.classList.remove("active"));
         card.classList.add("active");
         currentState.selectedChampion = card.dataset.champId;
         updateRecipe();
@@ -97,44 +120,29 @@
     const elRoast = document.getElementById("select-roast");
     const elWater = document.getElementById("input-water");
 
-    if (elRatio) {
-      elRatio.addEventListener("change", (e) => {
-        currentState.ratio = e.target.value;
-        updateRecipe();
-      });
-    }
+    if (elRatio) elRatio.addEventListener("change", (e) => { currentState.ratio = e.target.value; updateRecipe(); });
+    if (elWater) elWater.addEventListener("input", (e) => { currentState.water = Number(e.target.value) || 300; updateRecipe(); });
 
     if (elProfile) {
       elProfile.addEventListener("change", (e) => {
         currentState.profile = e.target.value;
-        // Preset automático inverso: Perfil -> Torra
-        if (currentState.profile === "exotico" && elRoast) elRoast.value = "light";
-        else if (currentState.profile === "gourmet" && elRoast) elRoast.value = "dark";
+        currentState.roast = (typeof CoffeeRatios !== "undefined" && CoffeeRatios.getRoastForProfile)
+          ? CoffeeRatios.getRoastForProfile(currentState.profile)
+          : ((typeof CoffeeEngine !== "undefined" && CoffeeEngine.CONFIG && CoffeeEngine.CONFIG.getRoastForProfile)
+            ? CoffeeEngine.CONFIG.getRoastForProfile(currentState.profile)
+            : (currentState.profile === "exotico" ? "light" : (currentState.profile === "gourmet" ? "dark" : "medium")));
+        if (elRoast) elRoast.value = currentState.roast;
         updateRecipe();
       });
     }
 
-    // Preset de Torra Solicitado pelo Eduardo no Áudio 4
     if (elRoast) {
       elRoast.addEventListener("change", (e) => {
         currentState.roast = e.target.value;
-        if (currentState.roast === "light" && elProfile) {
-          elProfile.value = "exotico";
-          currentState.profile = "exotico";
-        } else if (currentState.roast === "dark" && elProfile) {
-          elProfile.value = "gourmet";
-          currentState.profile = "gourmet";
-        } else if (currentState.roast === "medium" && elProfile) {
-          elProfile.value = "classico";
-          currentState.profile = "classico";
-        }
-        updateRecipe();
-      });
-    }
-
-    if (elWater) {
-      elWater.addEventListener("input", (e) => {
-        currentState.water = Number(e.target.value) || 300;
+        currentState.profile = (typeof CoffeeRatios !== "undefined" && CoffeeRatios.getProfileForRoast)
+          ? CoffeeRatios.getProfileForRoast(currentState.roast)
+          : (currentState.roast === "light" ? "exotico" : (currentState.roast === "dark" ? "gourmet" : "classico"));
+        if (elProfile) elProfile.value = currentState.profile;
         updateRecipe();
       });
     }
@@ -144,18 +152,15 @@
     const btn = document.getElementById("btn-start-bench");
     if (btn) {
       btn.addEventListener("click", () => {
-        if (typeof onStartBrewCallback === "function") {
-          onStartBrewCallback(getCalculatedRecipe());
-        }
+        if (typeof onStartBrewCallback === "function") onStartBrewCallback(getCalculatedRecipe());
       });
     }
   }
 
   function getCalculatedRecipe() {
-    if (currentState.mode === "champions") {
-      return CoffeeEngine.calculateRecipe({ championId: currentState.selectedChampion });
-    }
-    return CoffeeEngine.calculateRecipe(currentState);
+    return currentState.mode === "champions"
+      ? CoffeeEngine.calculateRecipe({ championId: currentState.selectedChampion })
+      : CoffeeEngine.calculateRecipe(currentState);
   }
 
   function updateRecipe() {
@@ -168,7 +173,7 @@
 
     if (elMethod) elMethod.innerText = recipe.isChampion ? `${recipe.profileName} (${recipe.methodName})` : recipe.methodName;
     if (elCoffee) elCoffee.innerText = recipe.coffee.toFixed(1);
-    if (elWater) elWater.innerText = recipe.water; // Adicionado conforme o Item 8.1
+    if (elWater) elWater.innerText = recipe.water;
     if (elTemp) elTemp.innerText = `${recipe.temperature}°C`;
     if (elTime) {
       const min = Math.floor(recipe.totalTime / 60);

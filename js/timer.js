@@ -24,6 +24,8 @@
     start: CoreModule.start,
     pause: CoreModule.pause,
     stop: CoreModule.stop,
+    reset: CoreModule.reset,
+    skipStep: CoreModule.skipStep,
     finishManual: CoreModule.finishManual,
     onRender: CoreModule.onRender,
     getState: CoreModule.getState,

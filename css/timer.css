@@ -1,5 +1,6 @@
 /**
  * Calc Coffee - Estilos do Cronômetro de Bancada & Overtime
+ * Design System Clean Scandinavian (< 200 linhas)
  */
 
 .timer-hero-card {
@@ -11,21 +12,8 @@
   box-shadow: var(--shadow-md);
   margin-bottom: 14px;
 }
-
-.timer-target-water {
-  font-size: 38px;
-  font-weight: 900;
-  color: var(--coffee-dark);
-  line-height: 1;
-}
-
-.timer-target-sub {
-  font-size: 13px;
-  color: var(--coffee-terracotta);
-  font-weight: 800;
-  margin-top: 4px;
-}
-
+.timer-target-water { font-size: 38px; font-weight: 900; color: var(--coffee-dark); line-height: 1; }
+.timer-target-sub { font-size: 13px; color: var(--coffee-terracotta); font-weight: 800; margin-top: 4px; }
 .timer-clock {
   font-size: 52px;
   font-weight: 900;
@@ -41,7 +29,6 @@
   color: var(--status-warning);
   animation: blink-overtime 1s ease-in-out infinite;
 }
-
 @keyframes blink-overtime {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.45; transform: scale(1.02); }
@@ -68,7 +55,6 @@
   overflow: hidden;
   margin: 12px 0;
 }
-
 .timer-progress-fill {
   height: 100%;
   width: 0%;
@@ -84,7 +70,6 @@
   gap: 8px;
   margin: 14px 0;
 }
-
 .step-card {
   display: flex;
   justify-content: space-between;
@@ -95,16 +80,8 @@
   border: 1px solid var(--border-light);
   transition: all 0.2s;
 }
-
-.step-card.active {
-  border-color: var(--coffee-dark);
-  background: var(--coffee-light);
-  box-shadow: var(--shadow-sm);
-}
-
-.step-card.done {
-  opacity: 0.6;
-}
+.step-card.active { border-color: var(--coffee-dark); background: var(--coffee-light); box-shadow: var(--shadow-sm); }
+.step-card.done { opacity: 0.6; }
 
 .step-num {
   width: 22px;
@@ -118,31 +95,29 @@
   font-size: 11px;
   font-weight: 800;
 }
-
-.step-card.active .step-num {
-  background: var(--coffee-dark);
-  color: #fff;
-}
+.step-card.active .step-num { background: var(--coffee-dark); color: #fff; }
 
 /* Botões da Bancada */
 .timer-controls-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: 12px;
 }
 
 .btn-secondary {
-  padding: 14px;
+  padding: 12px 14px;
   background: var(--bg-subtle);
   color: var(--text-heading);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
   font-weight: 800;
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
   text-align: center;
+  transition: all 0.15s;
 }
+.btn-secondary:hover { border-color: var(--coffee-terracotta); }
 
 .btn-finish-brew {
   width: 100%;
@@ -156,4 +131,49 @@
   cursor: pointer;
   margin-top: 8px;
   box-shadow: var(--shadow-sm);
+  transition: opacity 0.2s;
 }
+.btn-finish-brew:active { opacity: 0.9; }
+
+#btn-timer-skip {
+  padding: 12px 14px;
+  background: var(--bg-subtle);
+  color: var(--text-heading);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+}
+#btn-timer-skip:hover { border-color: var(--coffee-dark); }
+
+#btn-timer-reset {
+  width: 100%;
+  padding: 11px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px dashed var(--border-light);
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: all 0.2s;
+}
+#btn-timer-reset:hover { border-color: var(--status-warning); color: var(--status-warning); }
+
+#btn-test-voice {
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-heading);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.15s;
+}
+#btn-test-voice:hover { border-color: var(--coffee-terracotta); color: var(--coffee-dark); }

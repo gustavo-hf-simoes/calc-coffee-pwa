@@ -1,0 +1,60 @@
+/**
+ * Calc Coffee - Diário de Extrações & Histórico Local
+ * Arquitetura modular de estilos (< 200 linhas)
+ */
+
+.history-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.history-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.15s;
+}
+
+.history-method {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-heading);
+}
+
+.history-meta {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.history-score {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.score-perfect {
+  background: rgba(46, 125, 50, 0.12);
+  color: var(--status-success);
+}
+
+.score-issue {
+  background: rgba(217, 119, 6, 0.12);
+  color: var(--status-warning);
+}
+
+.history-empty-state {
+  text-align: center;
+  padding: 16px 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
