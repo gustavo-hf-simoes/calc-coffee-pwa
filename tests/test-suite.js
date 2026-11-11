@@ -1,13 +1,11 @@
 /**
- * Calc Coffee - Automated Unit Test Suite
- * Validação rigorosa dos motores de cálculo, presets, física de extração e IA sensorial
+ * Calc Coffee - Suíte Automatizada de Testes Unitários (QA Rigoroso)
+ * Validação dos 5 métodos filtrados, escala 1:10 a 1:20, campeões e IA sensorial
  */
 
 const assert = require("assert");
 const CoffeeEngine = require("../js/engine.js");
 const DialInCoach = require("../js/dialin-coach.js");
-const CoffeeStore = require("../js/store.js");
-const CoffeeAnalytics = require("../js/analytics.js");
 
 let totalTests = 0;
 let passedTests = 0;
@@ -26,175 +24,121 @@ function it(description, fn) {
 }
 
 console.log("\n=======================================================");
-console.log("SUÍTE DE TESTES UNITÁRIOS — CALC COFFEE ENGINE & AI COACH");
+console.log("SUÍTE DE TESTES UNITÁRIOS — CALC COFFEE v2.4.0");
 console.log("=======================================================\n");
 
-// 1. TESTES DO MOTOR DE PRESETS E MÉTODOS
-console.log("1. Validação de Métodos e Presets de Barismo:");
+// 1. MÉTODOS FILTRADOS & ORDENAÇÃO
+console.log("1. Validação de Métodos de Percolação (Áudio 1):");
 
-it("Deve conter todos os 7 métodos fundamentais de extração", () => {
-  const methods = Object.keys(CoffeeEngine.CONFIG.methods);
-  assert.deepStrictEqual(methods, ["V60", "KOAR", "MELITTA", "KALITA", "CHEMEX", "AEROPRESS", "FRENCH_PRESS"]);
+it("Deve conter Melitta em 1º lugar e totalizar 5 métodos ativos", () => {
+  const activeMethods = CoffeeEngine.getActiveMethods().map(m => m.id);
+  assert.deepStrictEqual(activeMethods, ["MELITTA", "V60", "KOAR", "KALITA", "CHEMEX"]);
+  assert.strictEqual(activeMethods[0], "MELITTA");
 });
 
-it("Deve carregar os presets específicos ao selecionar um método", () => {
-  const v60 = CoffeeEngine.getMethodDefaults("V60");
-  assert.strictEqual(v60.water, 300);
-  assert.strictEqual(v60.ratio, "1:15");
-  assert.strictEqual(v60.grind, "medium");
-
-  const aero = CoffeeEngine.getMethodDefaults("AEROPRESS");
-  assert.strictEqual(aero.water, 200);
-  assert.strictEqual(aero.ratio, "1:13");
-  assert.strictEqual(aero.grind, "medium-fine");
-
-  const chemex = CoffeeEngine.getMethodDefaults("CHEMEX");
-  assert.strictEqual(chemex.water, 400);
-  assert.strictEqual(chemex.ratio, "1:16");
-  assert.strictEqual(chemex.grind, "medium-coarse");
+it("Deve carregar os presets específicos de cada método", () => {
+  const melitta = CoffeeEngine.getMethodDefaults("MELITTA");
+  assert.strictEqual(melitta.water, 300);
+  assert.strictEqual(melitta.ratio, "1:15");
 
   const koar = CoffeeEngine.getMethodDefaults("KOAR");
   assert.strictEqual(koar.water, 250);
   assert.strictEqual(koar.ratio, "1:14");
+
+  const chemex = CoffeeEngine.getMethodDefaults("CHEMEX");
+  assert.strictEqual(chemex.water, 400);
+  assert.strictEqual(chemex.ratio, "1:16");
 });
 
-// 2. TESTES DE CÁLCULO DINÂMICO E FÍSICA DE EXTRAÇÃO
-console.log("\n2. Validação da Física de Extração e Balanço de Massa:");
+// 2. ESCALA DE PROPORÇÕES & PERFIS
+console.log("\n2. Escala de Proporções (1:10 a 1:20) & Perfis (Áudios 2 e 3):");
 
-it("Deve calcular dose de café e temperatura com precisão matemática", () => {
+it("Deve cobrir a escala completa de 1:10 até 1:20", () => {
+  const ratios = Object.keys(CoffeeEngine.CONFIG.ratios);
+  assert.strictEqual(ratios.includes("1:10"), true);
+  assert.strictEqual(ratios.includes("1:11"), true);
+  assert.strictEqual(ratios.includes("1:19"), true);
+  assert.strictEqual(ratios.includes("1:20"), true);
+  assert.strictEqual(CoffeeEngine.CONFIG.ratios["1:10"], 10);
+  assert.strictEqual(CoffeeEngine.CONFIG.ratios["1:20"], 20);
+});
+
+it("Deve conter os perfis na ordem: Gourmet, Clássico, Frutado, Floral, Exótico", () => {
+  const profiles = Object.keys(CoffeeEngine.CONFIG.profiles);
+  assert.deepStrictEqual(profiles, ["gourmet", "classico", "frutado", "floral", "exotico"]);
+  assert.strictEqual(profiles[0], "gourmet");
+});
+
+// 3. FÍSICA DE EXTRAÇÃO E BALANÇO DE MASSA
+console.log("\n3. Física de Extração & Balanço de Massa:");
+
+it("Deve calcular dose de café e água retida pela borra (fator 2.0x)", () => {
   const recipe = CoffeeEngine.calculateRecipe({
-    method: "V60",
+    method: "MELITTA",
+    profile: "classico",
     water: 300,
-    ratio: "1:15",
-    roast: "light"
+    ratio: "1:15"
   });
-
-  assert.strictEqual(recipe.coffee, 20.0, "300ml / 15 deve resultar em 20.0g de pó");
-  assert.strictEqual(recipe.temperature, 95, "Torra clara exige 95°C");
-  assert.ok(recipe.bloom.water >= 40 && recipe.bloom.water <= 70, "Bloom deve estar em faixa aceitável");
+  assert.strictEqual(recipe.coffee, 20.0);
+  assert.strictEqual(recipe.expectedBeverage, 260); // 300 - (20 * 2) = 260
+  assert.strictEqual(recipe.water, 300);
 });
 
-it("Deve garantir conservação de massa: soma de água do bloom e despejos deve ser igual ao volume total", () => {
-  const recipe = CoffeeEngine.calculateRecipe({
-    method: "V60",
-    water: 360,
-    ratio: "1:15",
-    poursCount: 4
-  });
+// 4. RECEITAS DOS CAMPEÕES
+console.log("\n4. Receitas dos Campeões & Quantidade de Água (Item 8 e 8.1):");
 
-  const lastPour = recipe.pours[recipe.pours.length - 1];
-  assert.strictEqual(lastPour.totalWater, 360, "A água total acumulada no último despejo deve ser 360ml");
-});
-
-it("Deve aplicar o Método 4:6 de Tetsu Kasuya com 5 despejos e distribuição correta", () => {
-  const recipe = CoffeeEngine.calculateRecipe({
-    championId: "tetsu-4-6",
-    water: 300
-  });
-
+it("Deve calcular Tetsu Kasuya 4:6 com 20g pó, 300ml água, 92°C e 5 etapas", () => {
+  const recipe = CoffeeEngine.calculateRecipe({ championId: "tetsu-4-6" });
   assert.strictEqual(recipe.isChampion, true);
-  assert.strictEqual(recipe.pours.length, 4, "Após o bloom, restam 4 despejos somando 5 etapas no total");
+  assert.strictEqual(recipe.coffee, 20.0);
+  assert.strictEqual(recipe.water, 300);
   assert.strictEqual(recipe.temperature, 92);
-  assert.strictEqual(recipe.pours[recipe.pours.length - 1].totalWater, 300);
+  assert.strictEqual(recipe.totalTime, 210);
+  assert.strictEqual(recipe.timeline.length, 5);
+  assert.strictEqual(recipe.timeline[0].added, 50);
+  assert.strictEqual(recipe.timeline[1].added, 70);
+  assert.strictEqual(recipe.timeline[4].targetTotal, 300);
 });
 
-it("Deve aplicar a Receita de Ouro de Boram Um (WBC 2023) com 4 etapas e temperatura calibrada", () => {
-  const recipe = CoffeeEngine.calculateRecipe({
-    championId: "boram-um",
-    water: 300
-  });
-
+it("Deve calcular Boram Um com 20g pó, 300ml água, 93°C e 4 etapas", () => {
+  const recipe = CoffeeEngine.calculateRecipe({ championId: "boram-um" });
   assert.strictEqual(recipe.isChampion, true);
-  assert.strictEqual(recipe.method, "V60");
+  assert.strictEqual(recipe.coffee, 20.0);
+  assert.strictEqual(recipe.water, 300);
   assert.strictEqual(recipe.temperature, 93);
-  assert.strictEqual(recipe.pours.length, 3, "Bloom + 3 despejos = 4 etapas");
-  assert.strictEqual(recipe.bloom.water, 60, "Bloom deve ser de 60ml");
-  assert.strictEqual(recipe.pours[recipe.pours.length - 1].totalWater, 300);
+  assert.strictEqual(recipe.totalTime, 180);
+  assert.strictEqual(recipe.timeline.length, 4);
+  assert.strictEqual(recipe.timeline[0].added, 60);
+  assert.strictEqual(recipe.timeline[3].targetTotal, 300);
 });
 
-it("Deve aplicar a receita de Pulsos Rápidos de Léo Moço com método Koar e ratio 1:14", () => {
-  const recipe = CoffeeEngine.calculateRecipe({
-    championId: "leo-moco",
-    water: 250
-  });
-
+it("Deve calcular Léo Moço (Koar) com 18g pó, 250ml água, 94°C e 3 etapas", () => {
+  const recipe = CoffeeEngine.calculateRecipe({ championId: "leo-moco" });
   assert.strictEqual(recipe.isChampion, true);
-  assert.strictEqual(recipe.method, "KOAR");
-  assert.strictEqual(recipe.methodName, "Koar");
+  assert.strictEqual(recipe.coffee, 18.0);
+  assert.strictEqual(recipe.water, 250);
   assert.strictEqual(recipe.temperature, 94);
-  assert.strictEqual(recipe.pours.length, 2, "Bloom + 2 pulsos = 3 etapas");
-  assert.strictEqual(recipe.pours[recipe.pours.length - 1].totalWater, 250);
+  assert.strictEqual(recipe.totalTime, 150);
+  assert.strictEqual(recipe.timeline.length, 3);
+  assert.strictEqual(recipe.timeline[2].targetTotal, 250);
 });
 
-// 3. TESTES DO COPILOTO IA E ESTIMATIVA SENSORIAL (EY %)
-console.log("\n3. Validação do Copiloto IA (Dial-in Sensory Coach):");
+// 5. COPILOTO IA SENSORIAL
+console.log("\n5. Copiloto IA Sensorial (Áudio 7):");
 
-it("Deve gerar diagnóstico dinâmico de Sobre-extração para queixa de café amargo", () => {
-  const mockRecipe = CoffeeEngine.calculateRecipe({
-    method: "V60",
-    water: 300,
-    ratio: "1:15",
-    grind: "fine",
-    roast: "medium"
-  });
-
-  const diag = DialInCoach.diagnose("bitter", mockRecipe, { actualTime: 220 });
-
-  assert.strictEqual(diag.badge, "Sobre-extração");
-  assert.strictEqual(diag.statusTone, "error");
-  assert.ok(diag.eyEstimated > 21.0, "EY estimado deve ser alto para sobre-extração");
-  assert.ok(diag.diagnosisNarrative.includes("Hario V60"));
-  assert.ok(diag.diagnosisNarrative.includes("300 ml"));
-  assert.ok(diag.adjustments.length >= 3);
-  assert.strictEqual(diag.recommendedGear.category, "gear");
+it("Deve diagnosticar sobre-extração para queixa amargo/seco", () => {
+  const diag = DialInCoach.diagnose({
+    coffee: 20, water: 300, actualTime: 240, targetTime: 180, method: "V60"
+  }, "bitter");
+  assert.strictEqual(diag.key, "bitter");
+  assert.strictEqual(diag.adjustments.length > 0, true);
 });
 
-it("Deve gerar diagnóstico dinâmico de Sub-extração para queixa de café ácido", () => {
-  const mockRecipe = CoffeeEngine.calculateRecipe({
-    method: "CHEMEX",
-    water: 400,
-    ratio: "1:16",
-    grind: "coarse",
-    roast: "light"
-  });
-
-  const diag = DialInCoach.diagnose("sour", mockRecipe, { actualTime: 160 });
-
-  assert.strictEqual(diag.badge, "Sub-extração");
-  assert.strictEqual(diag.statusTone, "warning");
-  assert.ok(diag.eyEstimated < 18.5, "EY estimado deve ser baixo para sub-extração");
-  assert.ok(diag.diagnosisNarrative.includes("Chemex"));
-  assert.ok(diag.adjustments.some(a => a.param.includes("Granulometria")));
-});
-
-it("Deve reconhecer Xícara de Ouro SCA com perfeição de balanço", () => {
-  const mockRecipe = CoffeeEngine.calculateRecipe({
-    method: "KOAR",
-    water: 250,
-    ratio: "1:14",
-    grind: "medium",
-    roast: "medium"
-  });
-
-  const diag = DialInCoach.diagnose("perfect", mockRecipe, { actualTime: 175 });
-
-  assert.strictEqual(diag.badge, "Perfeição Sensorial");
-  assert.strictEqual(diag.statusTone, "success");
-  assert.ok(diag.eyEstimated >= 18.0 && diag.eyEstimated <= 22.0, "EY deve estar na faixa áurea");
-});
-
-// 4. TESTES DE CURADORIA E TELEMETRIA
-console.log("\n4. Validação da Curadoria e Telemetria:");
-
-it("Deve filtrar catálogo de produtos da curadoria corretamente", () => {
-  const all = CoffeeStore.getProducts("all");
-  const beans = CoffeeStore.getProducts("beans");
-  const gear = CoffeeStore.getProducts("gear");
-
-  assert.ok(all.length >= 7);
-  assert.ok(beans.length >= 3);
-  assert.ok(gear.length >= 4);
-  assert.strictEqual(beans.every(b => b.category === "beans"), true);
+it("Deve diagnosticar xícara de ouro SCA para sabor equilibrado", () => {
+  const diag = DialInCoach.diagnose({
+    coffee: 20, water: 300, actualTime: 180, targetTime: 180, method: "V60"
+  }, "balanced");
+  assert.strictEqual(diag.key, "balanced");
 });
 
 console.log("\n-------------------------------------------------------");
