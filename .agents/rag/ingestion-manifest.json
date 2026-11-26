@@ -1,0 +1,19 @@
+{
+  "version": "1.0.0",
+  "lastUpdated": "2026-11-16T07:17:50.344Z",
+  "totalSources": 1,
+  "sources": [
+    {
+      "id": "eduardo-barista-field-notes-2026",
+      "filename": "eduardo-barista-field-notes.md",
+      "relativePath": ".agents/rag/raw-sources/eduardo-barista-field-notes.md",
+      "sha256": "e19ee2888d111e771c50a48f6fae1a1cf3965897f30239c8956efa50db94babe",
+      "title": "Barista Field Notes: Dial-In Heuristics and Practical Extraction Physics",
+      "author": "Eduardo (Coffee Domain and Infrastructure Lead)",
+      "category": "field-heuristics",
+      "recordsExtracted": 6,
+      "ingestedAt": "2026-11-16T07:17:50.344Z",
+      "status": "ACTIVE"
+    }
+  ]
+}

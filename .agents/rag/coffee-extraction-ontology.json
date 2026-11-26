@@ -1,0 +1,818 @@
+{
+  "metadata": {
+    "version": "1.0.0",
+    "schema": "calc-coffee-causal-rag-v1",
+    "lastUpdated": "2026-11-16",
+    "author": "Calc Coffee AI Science Team (Gustavo Simões & Eduardo)",
+    "citations": [
+      {
+        "id": "lockhart_1957",
+        "citation": "Lockhart, E. E. (1957). The Soluble Solids in Beverage Coffee as an Index to Cup Quality. Publication 29, The Coffee Brewing Institute, New York.",
+        "keyContribution": "Definição matemática do Rendimento de Extração (Extraction Yield: 18% a 22%) e do Gráfico de Controle Universal de Café."
+      },
+      {
+        "id": "gagne_2020",
+        "citation": "Gagné, Jonathan (2020). The Physics of Filter Coffee. Scott Rao Editions, Montreal, Canada.",
+        "keyContribution": "Formulação hidrodinâmica da Lei de Darcy aplicada a leitos de café, migração de finos submicrométricos, resistência do orifício Melitta e dinâmica de canalização."
+      },
+      {
+        "id": "hendon_2016",
+        "citation": "Hendon, C. H., Colonna-Dashwood, L., & Colonna-Dashwood, M. (2014/2016). The Role of Dissolved Cations in Coffee Extraction. Journal of Agricultural and Food Chemistry, 62(21), 4947-4954.",
+        "keyContribution": "Afinidade de cátions divalentes (Mg2+, Ca2+) na extração de aromáticos e efeito inibitório do tampão de alcalinidade (HCO3-)."
+      },
+      {
+        "id": "sca_control_chart",
+        "citation": "Specialty Coffee Association (SCA). SCA Brewing Standard & Golden Cup Protocols.",
+        "keyContribution": "Faixa padrão para sólidos totais dissolvidos (TDS: 1.15% a 1.45%) e proporções áureas de extração (1:14 a 1:17)."
+      }
+    ]
+  },
+  "equipmentProfiles": {
+    "domestic_preground": {
+      "id": "domestic_preground",
+      "label": "Cafeteira Doméstica & Café de Mercado (Moído)",
+      "description": "Suporte tradicional Melitta 102/103 ou filtro de pano, café moído a vácuo de supermercado e chaleira comum de fogão sem bico fino.",
+      "grinderAvailable": false,
+      "scaleAvailable": false,
+      "thermometerAvailable": false,
+      "prioritizedVariables": [
+        "postBoilRestSeconds",
+        "pourStages",
+        "coffeeGrams",
+        "earlyPullBypassSeconds"
+      ],
+      "defaultValues": {
+        "waterTempC": 92,
+        "postBoilRestSeconds": 45,
+        "pourStages": 2,
+        "earlyPullBypassSeconds": 15
+      },
+      "actionableInterventions": [
+        "Arrefecimento pós-fervura: esperar 40s a 60s após a chaleira chiar para evitar queimar os finos",
+        "Despejo fracionado em 2 etapas para evitar encharcamento e refluxo de finos",
+        "Ajuste da colher de sopa ou medidor de café",
+        "Retirada do filtro 15s antes do gotejamento amargo final (Bypass físico)"
+      ],
+      "immutableConstraints": [
+        "Não possui regulagem de cliques de moedor",
+        "Não possui termômetro de bancada digital de precisão 1°C"
+      ]
+    },
+    "enthusiast_grinder": {
+      "id": "enthusiast_grinder",
+      "label": "Entusiasta com Moedor Manual & Balança",
+      "description": "Hario V60, Koar, Melitta ou AeroPress, moedor cônico manual de precisão, balança com cronômetro e chaleira bico de ganso.",
+      "grinderAvailable": true,
+      "scaleAvailable": true,
+      "thermometerAvailable": true,
+      "prioritizedVariables": [
+        "grindMicrons",
+        "waterTempC",
+        "pourDistribution",
+        "agitationFlowRate"
+      ],
+      "defaultValues": {
+        "waterTempC": 93,
+        "pourStages": 3,
+        "agitation": "laminar"
+      },
+      "actionableInterventions": [
+        "Ajuste fino de cliques no moedor cônico (16um a 30um por clique)",
+        "Controle de temperatura da água grau a grau (88°C a 96°C)",
+        "Estratégia de 3 a 5 despejos para modulação de doçura e acidez",
+        "Controle de altura de despejo para evitar canalização"
+      ]
+    },
+    "pro_barista": {
+      "id": "pro_barista",
+      "label": "Barista Profissional & Bancada Comercial",
+      "description": "Bancada comercial de cafeteria, chaleira elétrica com controle PID de 1°C, moedor flat de 83-98mm, água mineralizada customizada e refratômetro VST.",
+      "grinderAvailable": true,
+      "scaleAvailable": true,
+      "thermometerAvailable": true,
+      "refractometerAvailable": true,
+      "prioritizedVariables": [
+        "waterChemistryBuffer",
+        "multiStageFlowProfile",
+        "bypassGrams",
+        "tempSteppingC"
+      ],
+      "defaultValues": {
+        "waterTempC": 93.5,
+        "targetTds": 1.35,
+        "targetEy": 20.5
+      },
+      "actionableInterventions": [
+        "Modulação contínua de vazão (mL/s) e perfil de pressão",
+        "Degraus térmicos decrescentes (ex.: bloom a 94°C e despejos finais a 89°C)",
+        "Bypass calculado pós-extração para ajuste fino de TDS",
+        "Calibração micrométrica de mós planas com alinhamento a laser"
+      ]
+    }
+  },
+  "grinderCalibrationTable": {
+    "preground": {
+      "name": "Café Moído Supermercado",
+      "burrType": "Industrial Roller Mill (Moinho de Rolos Industriais)",
+      "defaultMicrons": 420,
+      "stepSizeMicrons": 0,
+      "hasAdjustment": false,
+      "notes": "Moagem média-fina industrial brasileira. Alta dispersão de finos (< 100um) e pó microscópico que causa bloqueio hidráulico se agitado em excesso."
+    },
+    "timemore_c3": {
+      "name": "Timemore C3 / C3s / C3 Pro",
+      "burrType": "Cônica de Aço Inox Spike to Cut (S2C 660) 38mm",
+      "micronPerClick": 28,
+      "espressoRange": [
+        7,
+        9
+      ],
+      "aeropressRange": [
+        10,
+        13
+      ],
+      "v60Range": [
+        13,
+        16
+      ],
+      "melittaRange": [
+        15,
+        18
+      ],
+      "frenchPressRange": [
+        19,
+        23
+      ],
+      "zeroPointCalibration": "Girar no sentido horário até o disco travar suavemente sem forçar. Cada clique no sentido anti-horário representa 28 micrômetros."
+    },
+    "kingrinder_k6": {
+      "name": "Kingrinder K6",
+      "burrType": "Cônica Heptagonal de Aço Inox 48mm",
+      "micronPerClick": 16,
+      "espressoRange": [
+        30,
+        45
+      ],
+      "aeropressRange": [
+        60,
+        75
+      ],
+      "v60Range": [
+        80,
+        95
+      ],
+      "melittaRange": [
+        90,
+        105
+      ],
+      "frenchPressRange": [
+        110,
+        130
+      ],
+      "zeroPointCalibration": "Anel de ajuste externo numerado com 60 cliques por volta completa (960 um/volta). Ponto zero quando a manivela para de girar por gravidade."
+    },
+    "comandante_c40": {
+      "name": "Comandante C40 MK3 / MK4",
+      "burrType": "Cônica Nitro Blade Aço Martensítico 39mm",
+      "micronPerClick": 30,
+      "espressoRange": [
+        8,
+        12
+      ],
+      "aeropressRange": [
+        16,
+        20
+      ],
+      "v60Range": [
+        22,
+        27
+      ],
+      "melittaRange": [
+        25,
+        30
+      ],
+      "frenchPressRange": [
+        28,
+        34
+      ],
+      "zeroPointCalibration": "Sentido horário até a manivela não cair mais livremente na horizontal (Zero Click Oficial SCA)."
+    },
+    "baratza_encore": {
+      "name": "Baratza Encore",
+      "burrType": "Cônica Elétrica M3 de Aço 40mm (450 RPM)",
+      "micronPerClick": 25,
+      "espressoRange": [
+        4,
+        8
+      ],
+      "aeropressRange": [
+        10,
+        14
+      ],
+      "v60Range": [
+        14,
+        18
+      ],
+      "melittaRange": [
+        16,
+        20
+      ],
+      "frenchPressRange": [
+        26,
+        32
+      ],
+      "zeroPointCalibration": "Escala graduada de 1 a 40 no anel superior do funil com batente mecânico de fábrica."
+    },
+    "commercial_flat": {
+      "name": "Moedor Flat Comercial (Mahlkönig EK43 / Mazzer ZM)",
+      "burrType": "Mós Planas de Aço Fundido 98mm / 83mm Alinhadas",
+      "micronPerClick": 10,
+      "espressoRange": [
+        1.5,
+        3
+      ],
+      "aeropressRange": [
+        5,
+        7
+      ],
+      "v60Range": [
+        7.5,
+        9.5
+      ],
+      "melittaRange": [
+        8.5,
+        10.5
+      ],
+      "frenchPressRange": [
+        11,
+        14
+      ],
+      "zeroPointCalibration": "Ajuste por atrito micrométrico até o ponto de chirp audível das mós sem carga."
+    }
+  },
+  "dripperHydraulics": {
+    "v60": {
+      "geometry": "Cônica 60 graus com fundo aberto largo",
+      "exitAperture": "Orifício único largo de 20mm",
+      "hydraulicImpedance": "Baixa (Low)",
+      "wallRibbing": "Nervuras helicoidais em espiral que permitem escape de ar e água lateral",
+      "flowLimiter": "Resistência intrínseca da cama de café porosa (Regime puro de Darcy)",
+      "drainageRateMlPerSec": 3.8,
+      "finesVulnerability": "Média",
+      "recommendedAgitation": "Despejo circular suave no centro; evitar despejar diretamente nas paredes de papel."
+    },
+    "melitta": {
+      "geometry": "Trapezoidal com fundo plano estriado",
+      "exitAperture": "Micro-orifício único de 2.5mm (ou duplo em modelos europeus)",
+      "hydraulicImpedance": "Alta (High)",
+      "wallRibbing": "Ranhuras verticais rasas com acúmulo de líquido na base",
+      "flowLimiter": "Estrangulador de saída fixa e camada compactada de finos decantados",
+      "drainageRateMlPerSec": 1.9,
+      "finesVulnerability": "Crítica",
+      "recommendedAgitation": "Mínima agitação; despejo contínuo suave central sem agitar o fundo."
+    },
+    "koar": {
+      "geometry": "Cônica com 16 canaletas profundas trapezoidais",
+      "exitAperture": "Orifício médio de 12mm",
+      "hydraulicImpedance": "Média (Medium)",
+      "wallRibbing": "16 nervuras verticais profundas que impedem a colagem do filtro",
+      "flowLimiter": "Geometria de suporte e vazão das estrias",
+      "drainageRateMlPerSec": 2.9,
+      "finesVulnerability": "Baixa-Média",
+      "recommendedAgitation": "Despejos em espiral constantes; excelente drenagem periférica uniforme."
+    },
+    "aeropress": {
+      "geometry": "Cilíndrica com disco perfurado (Imersão com pressão positiva)",
+      "exitAperture": "Crivo com múltiplos orifícios perfurados circulares",
+      "hydraulicImpedance": "Variável (Depende da força mecânica do êmbolo)",
+      "wallRibbing": "Paredes lisas de polipropileno sem nervuras",
+      "flowLimiter": "Resistência do filtro de papel ou metal sob pressão de 0.3 a 0.7 bar",
+      "drainageRateMlPerSec": 5,
+      "finesVulnerability": "Baixa",
+      "recommendedAgitation": "Agitação vigorosa por 10s no início da imersão antes da descida do êmbolo."
+    },
+    "french_press": {
+      "geometry": "Cilíndrica aberta (Imersão total passiva)",
+      "exitAperture": "Malha de aço inoxidável trançada (~150 micrômetros)",
+      "hydraulicImpedance": "Zero durante a infusão; resistência de malha na separação",
+      "wallRibbing": "Vidro borossilicato liso",
+      "flowLimiter": "Decantação gravitacional das partículas",
+      "drainageRateMlPerSec": 10,
+      "finesVulnerability": "Nula durante preparo; finos suspensos na xícara final",
+      "recommendedAgitation": "Quebra de crosta com colher aos 4 minutos e remoção da espuma de superfície."
+    },
+    "chemex": {
+      "geometry": "Cônica de vidro espesso com bico dosador e fita de madeira",
+      "exitAperture": "Canaleta de ar contínua com bico",
+      "hydraulicImpedance": "Alta (Filtro de papel laboratorial 30% mais espesso)",
+      "wallRibbing": "Paredes cônicas de vidro lisas",
+      "flowLimiter": "Permeabilidade restrita da fibra densa de celulose",
+      "drainageRateMlPerSec": 2.2,
+      "finesVulnerability": "Alta retenção mecânica de óleos e finos",
+      "recommendedAgitation": "Despejos lentos concêntricos em camadas para manter coluna constante."
+    },
+    "kalita": {
+      "geometry": "Fundo plano circular com 3 orifícios triangulados",
+      "exitAperture": "Três orifícios de 2.0mm em triângulo equilátero",
+      "hydraulicImpedance": "Média-Alta (Medium-High)",
+      "wallRibbing": "Filtro wave pregueado com 20 dobras de contato térmico mínimo",
+      "flowLimiter": "Três orifícios inferiores e cama plana homogênea",
+      "drainageRateMlPerSec": 2.4,
+      "finesVulnerability": "Média",
+      "recommendedAgitation": "Despejos em pulsos suaves no centro da cama sem molhar as dobras do papel."
+    }
+  },
+  "causalDiagnosticRules": [
+    {
+      "id": "bitter_slow_flow",
+      "feedbackKey": "bitter",
+      "flowCondition": "slow",
+      "estimatedEyRange": [
+        21.5,
+        24
+      ],
+      "scientificCause": "Sobre-extração severa por tempo de contato excessivo e estrangulamento hidráulico. A moagem demasiadamente fina ou a turbulência violenta forçou a migração de partículas submicrométricas (finos < 100um) para a base do leito, colmatando os poros do filtro de papel (Lei de Darcy: k reduzido e Q decrescente). O tempo prolongado dissolveu compostos de alto peso molecular (ácidos clorogênicos secundários, taninos e fenilindanos).",
+      "voiceScriptTemplate": "Fala barista! O café pesou no amargo porque a água demorou demais para descer. Na próxima, engrosse um pouco a moagem ou alivie a temperatura para a água fluir suave e a doçura natural aparecer!",
+      "recommendations": [
+        {
+          "isRecommended": true,
+          "title": "(Recomendado) Engrossar a moagem e reduzir a turbulência",
+          "actionDescription": "Aumente de 2 a 3 cliques no seu moedor manual para restabelecer a permeabilidade hidráulica do leito e evitar o entupimento dos poros inferiores do filtro.",
+          "executableMutation": {
+            "grindAdjustmentClicks": 2,
+            "grindAdjustmentDirection": "coarser",
+            "waterTempCDelta": -2,
+            "targetTimeSecondsDelta": -30,
+            "pourStagesDelta": 0,
+            "postBoilRestSecondsDelta": 30,
+            "earlyPullBypassSeconds": 20
+          }
+        },
+        {
+          "isRecommended": false,
+          "title": "Reduzir temperatura da água em 2°C a 3°C",
+          "actionDescription": "Diminuir a energia térmica da água reduz a taxa de difusão de compostos amargos tardios, preservando as notas florais e frutadas.",
+          "executableMutation": {
+            "grindAdjustmentClicks": 0,
+            "grindAdjustmentDirection": "maintain",
+            "waterTempCDelta": -3,
+            "targetTimeSecondsDelta": -15,
+            "pourStagesDelta": 0,
+            "postBoilRestSecondsDelta": 45,
+            "earlyPullBypassSeconds": 15
+          }
+        },
+        {
+          "isRecommended": false,
+          "title": "Retirada antecipada do suporte (Early Pull Bypass)",
+          "actionDescription": "Remova o porta-filtro da xícara quando atingir o tempo alvo, descartando o gotejamento final amargo e completando com água limpa se desejar.",
+          "executableMutation": {
+            "grindAdjustmentClicks": 0,
+            "grindAdjustmentDirection": "maintain",
+            "waterTempCDelta": 0,
+            "targetTimeSecondsDelta": -40,
+            "pourStagesDelta": -1,
+            "postBoilRestSecondsDelta": 0,
+            "earlyPullBypassSeconds": 25
+          }
+        }
+      ]
+    },
+    {
+      "id": "bitter_normal_flow",
+      "feedbackKey": "bitter",
+      "flowCondition": "normal",
+      "estimatedEyRange": [
+        21,
+        22.8
+      ],
+      "scientificCause": "Sobre-extração térmica ou proporção excessivamente diluída com tempo de drenagem nominal. A temperatura da água estava alta demais para o perfil de torra (especialmente em torras médias e escuras) ou o número de despejos induziu turbulência localizada, lavando excessivamente as camadas superficiais do café.",
+      "voiceScriptTemplate": "Opa! O tempo de fluxo foi certinho, mas o café puxou no amargor. Provavelmente a água estava quente demais para essa torra. Diminua dois graus na chaleira que o sabor fica macio e sedoso!",
+      "recommendations": [
+        {
+          "isRecommended": true,
+          "title": "(Recomendado) Baixar a temperatura da água em 2°C a 3°C",
+          "actionDescription": "Reduza a temperatura para arrefecer a extração e atenuar a solubilização de quininas e piridinas amargas.",
+          "executableMutation": {
+            "grindAdjustmentClicks": 0,
+            "grindAdjustmentDirection": "maintain",
+            "waterTempCDelta": -3,
+            "targetTimeSecondsDelta": 0,
+            "pourStagesDelta": 0,
+            "postBoilRestSecondsDelta": 35,
+            "earlyPullBypassSeconds": 10
+          }
+        },
+        {
+          "isRecommended": false,
+          "title": "Engrossar 1 clique no moedor",
+          "actionDescription": "Um leve aumento na granulometria diminuirá a área específica exposta sem desequilibrar o tempo geral de percolação.",
+          "executableMutation": {
+            "grindAdjustmentClicks": 1,
+            "grindAdjustmentDirection": "coarser",
+            "waterTempCDelta": 0,
+            "targetTimeSecondsDelta": -10,
+            "pourStagesDelta": 0,
+            "postBoilRestSecondsDelta": 15,
+            "earlyPullBypassSeconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "bitter_fast_flow",
+      "feedbackKey": "bitter",
+      "flowCondition": "fast",
+      "estimatedEyRange": [
+        19,
+        22
+      ],
+      "scientificCause": "Canalização preferencial severa (Channeling). A água abriu fendas e túneis na cama compactada irregularmente, fluindo velozmente pelos caminhos de menor resistência hidrodinâmica. As paredes dos micro-canais sofreram sobre-extração agressiva por contato turbulento intenso, gerando simultaneamente amargor adstringente e corpo ralo.",
+      "voiceScriptTemplate": "Olha só barista: o café desceu super rápido mas ficou amargo! Isso acontece quando a água abre um canal direto no pó. Na próxima, nivele bem a cama e despeje em círculos bem lentos no centro!",
+      "recommendations": [
+        {
+          "isRecommended": true,
+          "title": "(Recomendado) Nivelar a cama e suavizar o fluxo de despejo",
+          "actionDescription": "Dê leves batidinhas na lateral do suporte para assentar o pó uniformemente e despeje com fluxo laminar a baixa altura, sem cavar buracos na cama.",
+          "executableMutation": {
+            "grindAdjustmentClicks": 0,
+            "grindAdjustmentDirection": "maintain",
+            "waterTempCDelta": -1,
+            "targetTimeSecondsDelta": 20,
+            "pourStagesDelta": 1,
+            "postBoilRestSecondsDelta": 20,
+            "earlyPullBypassSeconds": 0
+          }
+        },
+        {
+          "isRecommended": false,
+          "title": "Ajustar 1 clique mais fino mantendo despejo laminar",
+          "actionDescription": "Se a cama estava nivelada, uma moagem ligeiramente mais homogênea ajudará a selar fissuras hidrodinâmicas.",
+          "executableMutation": {
+            "grindAdjustmentClicks": -1,
+            "grindAdjustmentDirection": "finer",
+            "waterTempCDelta": -2,
+            "targetTimeSecondsDelta": 25,
+            "pourStagesDelta": 0,
+            "postBoilRestSecondsDelta": 25,
+            "earlyPullBypassSeconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "sour_fast_flow",
+      "feedbackKey": "sour",
+      "flowCondition": "fast",
+      "estimatedEyRange": [
+        14,
+        17.5
+      ],
+      "scientificCause": "Sub-extração cinética e hidrodinâmica clássica (Lockhart 1957). A moagem excessivamente grossa e a alta permeabilidade (k elevado) geraram uma vazão volumétrica (Q) muito rápida. A água não teve tempo de contato suficiente para dissolver os carboidratos complexos e açúcares que equilibram os ácidos orgânicos voláteis de extração instantânea (ácido cítrico e ácido málico).",
+      "voiceScriptTemplate": "Sentiu aquela acidez pontuda? A água passou rápido demais e não deu tempo de extrair os açúcares. Afine um ou dois cliques no moedor e faça um despejo mais calmo para adoçar a bebida!",
+      "recommendations": [
+        {
+          "isRecommended": true,
+          "title": "(Recomendado) Afinar a moagem em 2 cliques",
+          "actionDescription": "Aumente a área superficial de contato e aumente a resistência ao fluxo, prolongando o tempo de contato e liberando os açúcares do café.",
+          "executableMutation": {
+            "grindAdjustmentClicks": -2,
+            "grindAdjustmentDirection": "finer",
+            "waterTempCDelta": 1,
+            "targetTimeSecondsDelta": 30,
+            "pourStagesDelta": 1,
+            "postBoilRestSecondsDelta": -20,
+            "earlyPullBypassSeconds": 0
+          }
+        },
+        {
+          "isRecommended": false,
+          "title": "Aumentar a temperatura da água em 2°C",
+          "actionDescription": "Incrementar a energia térmica acelera a solubilidade dos compostos aromáticos e açúcares hidrossolúveis.",
+          "executableMutation": {
+            "grindAdjustmentClicks": 0,
+            "grindAdjustmentDirection": "maintain",
+            "waterTempCDelta": 2,
+            "targetTimeSecondsDelta": 10,
+            "pourStagesDelta": 0,
+            "postBoilRestSecondsDelta": -30,
+            "earlyPullBypassSeconds": 0
+          }
+        },
+        {
+          "isRecommended": false,
+          "title": "Fracionar em mais despejos (Pulse Pouring)",
+          "actionDescription": "Divida a água em 4 ou 5 etapas curtas, mantendo a coluna de água alta e ampliando o tempo total de percolação.",
+          "executableMutation": {
+            "grindAdjustmentClicks": 0,
+            "grindAdjustmentDirection": "maintain",
+            "waterTempCDelta": 0,
+            "targetTimeSecondsDelta": 25,
+            "pourStagesDelta": 1,
+            "postBoilRestSecondsDelta": 0,
+            "earlyPullBypassSeconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "sour_normal_flow",
+      "feedbackKey": "sour",
+      "flowCondition": "normal",
+      "estimatedEyRange": [
+        16,
+        18.2
+      ],
+      "scientificCause": "Sub-extração termodinâmica com velocidade de fluxo correta. A energia térmica da água foi insuficiente (água muito fria, < 90°C) ou o café de torra clara/muito densa necessita de maior temperatura para quebrar os polímeros de celulose e caramelização dos grãos.",
+      "voiceScriptTemplate": "Fala barista! O tempo foi excelente, mas a acidez dominou porque a água estava um pouco fria para essa torra clara. Suba dois graus na chaleira que a doçura explode na xícara!",
+      "recommendations": [
+        {
+          "isRecommended": true,
+          "title": "(Recomendado) Subir a temperatura da água para 94°C a 96°C",
+          "actionDescription": "Eleve a temperatura da água para fornecer energia cinética necessária à extração de açúcares de cafés de alta densidade e torra clara.",
+          "executableMutation": {
+            "grindAdjustmentClicks": 0,
+            "grindAdjustmentDirection": "maintain",
+            "waterTempCDelta": 3,
+            "targetTimeSecondsDelta": 0,
+            "pourStagesDelta": 0,
+            "postBoilRestSecondsDelta": -30,
+            "earlyPullBypassSeconds": 0
+          }
+        },
+        {
+          "isRecommended": false,
+          "title": "Afinar 1 clique no moedor",
+          "actionDescription": "Uma ligeira redução na granulometria aumenta a taxa de extração sem comprometer significativamente a fluidez.",
+          "executableMutation": {
+            "grindAdjustmentClicks": -1,
+            "grindAdjustmentDirection": "finer",
+            "waterTempCDelta": 0,
+            "targetTimeSecondsDelta": 15,
+            "pourStagesDelta": 0,
+            "postBoilRestSecondsDelta": 0,
+            "earlyPullBypassSeconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "sour_slow_flow",
+      "feedbackKey": "sour",
+      "flowCondition": "slow",
+      "estimatedEyRange": [
+        17.5,
+        19.5
+      ],
+      "scientificCause": "Acidez por falso travamento e bypass assimétrico. Embora o tempo geral tenha sido longo, a água acumulou na superfície devido ao entupimento dos finos, criando canais laterais frios e deixando a maior parte do leito sub-extraída internamente com percepção ácida/herbácea.",
+      "voiceScriptTemplate": "Curioso né? O tempo foi longo mas o café ainda ficou azedo. Isso é canalização com água fria. Engrosse a moagem para a água atravessar todo o pó de maneira homogênea!",
+      "recommendations": [
+        {
+          "isRecommended": true,
+          "title": "(Recomendado) Engrossar 1 a 2 cliques e garantir água quente",
+          "actionDescription": "Desobstrua os poros do leito para permitir que o fluxo penetre o centro da cama com energia térmica adequada.",
+          "executableMutation": {
+            "grindAdjustmentClicks": 2,
+            "grindAdjustmentDirection": "coarser",
+            "waterTempCDelta": 2,
+            "targetTimeSecondsDelta": -25,
+            "pourStagesDelta": 0,
+            "postBoilRestSecondsDelta": 15,
+            "earlyPullBypassSeconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "weak_fast_flow",
+      "feedbackKey": "weak",
+      "flowCondition": "fast",
+      "estimatedEyRange": [
+        12,
+        16
+      ],
+      "scientificCause": "Subdosagem combinada com moagem aberta. A quantidade de pó em relação à água é insuficiente (proporção dilatada > 1:17) ou o pó estava tão grosso que a água apenas banhou superficialmente as partículas, resultando em baixíssima concentração de sólidos dissolvidos (TDS < 1.10%) e xícara rala (chafé).",
+      "voiceScriptTemplate": "Ficou um pouco ralo, né? Faltou café para a quantidade de água e o fluxo correu solto. Adicione uma colher de pó a mais e afine um clique para encorpar a bebida!",
+      "recommendations": [
+        {
+          "isRecommended": true,
+          "title": "(Recomendado) Aumentar a dose de café (relação 1:14 a 1:15)",
+          "actionDescription": "Adicione 2g a 3g a mais de pó (ou uma colher de sopa rasa a mais) para encorpar o café e aumentar o TDS para a faixa dourada.",
+          "executableMutation": {
+            "grindAdjustmentClicks": -1,
+            "grindAdjustmentDirection": "finer",
+            "waterTempCDelta": 0,
+            "targetTimeSecondsDelta": 20,
+            "pourStagesDelta": 1,
+            "postBoilRestSecondsDelta": 0,
+            "earlyPullBypassSeconds": 0
+          }
+        },
+        {
+          "isRecommended": false,
+          "title": "Afinar 2 cliques mantendo a mesma dose",
+          "actionDescription": "Afinar o pó forçará maior retenção de água e elevará a concentração de solubilização por grama de café.",
+          "executableMutation": {
+            "grindAdjustmentClicks": -2,
+            "grindAdjustmentDirection": "finer",
+            "waterTempCDelta": 1,
+            "targetTimeSecondsDelta": 25,
+            "pourStagesDelta": 0,
+            "postBoilRestSecondsDelta": 0,
+            "earlyPullBypassSeconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "weak_normal_flow",
+      "feedbackKey": "weak",
+      "flowCondition": "normal",
+      "estimatedEyRange": [
+        17,
+        19.5
+      ],
+      "scientificCause": "Bebida equilibrada em rendimento de extração (EY%), porém diluída em sólidos dissolvidos (TDS baixo). Ocorreu quando a proporção água/café foi muito estendida (ex.: 1:18 ou 1:20), resultando em aroma límpido mas corpo aguado e sensação gustativa leve demais.",
+      "voiceScriptTemplate": "O café ficou suave e limpo, mas com corpinho fraco. Para dar mais peso na boca sem amargar, use uma proporção um pouquinho mais concentrada na próxima!",
+      "recommendations": [
+        {
+          "isRecommended": true,
+          "title": "(Recomendado) Ajustar a proporção para 1:15 ou 1:14",
+          "actionDescription": "Diminua 30mL a 50mL da água total mantendo a mesma quantidade de café para concentrar a xícara na faixa ideal de TDS (1.30%).",
+          "executableMutation": {
+            "grindAdjustmentClicks": 0,
+            "grindAdjustmentDirection": "maintain",
+            "waterTempCDelta": 0,
+            "targetTimeSecondsDelta": -10,
+            "pourStagesDelta": 0,
+            "postBoilRestSecondsDelta": 0,
+            "earlyPullBypassSeconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "weak_slow_flow",
+      "feedbackKey": "weak",
+      "flowCondition": "slow",
+      "estimatedEyRange": [
+        18,
+        21
+      ],
+      "scientificCause": "Subdosagem com moagem excessivamente fina que causou retenção prolongada de água mas sem cafeína ou óleos suficientes no leito para gerar corpo. A xícara resultante é oca, com notas amargas isoladas em fundo aguado.",
+      "voiceScriptTemplate": "O fluxo travou mas o corpo sumiu. Isso é sintoma de pouco pó moído fino demais. Suba a dose de café e engrosse a moagem para a mágica acontecer!",
+      "recommendations": [
+        {
+          "isRecommended": true,
+          "title": "(Recomendado) Aumentar a dose de pó e engrossar a moagem",
+          "actionDescription": "Aumente a dose de pó em 2g e abra o moedor em 2 cliques para criar uma cama robusta e com fluxo livre.",
+          "executableMutation": {
+            "grindAdjustmentClicks": 2,
+            "grindAdjustmentDirection": "coarser",
+            "waterTempCDelta": -1,
+            "targetTimeSecondsDelta": -25,
+            "pourStagesDelta": 0,
+            "postBoilRestSecondsDelta": 20,
+            "earlyPullBypassSeconds": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "balanced_normal_flow",
+      "feedbackKey": "balanced",
+      "flowCondition": "normal",
+      "estimatedEyRange": [
+        18.5,
+        21.5
+      ],
+      "scientificCause": "Xícara de Ouro SCA (Golden Cup Standard). Extração simétrica e homogênea dentro dos parâmetros áureos de Lockhart (1957) e Gagné (2020). Equilíbrio perfeito entre ácidos cítrico/málico dissolvidos no início, açúcares no meio e compostos aromáticos tostados no final, com TDS entre 1.25% e 1.40% e EY entre 19% e 21%.",
+      "voiceScriptTemplate": "Sensacional barista! Essa xícara atingiu o equilíbrio de ouro. Doçura limpa, acidez viva e corpo sedoso. Salvei esses parâmetros certinhos para você repetir sempre!",
+      "recommendations": [
+        {
+          "isRecommended": true,
+          "title": "(Recomendado) Salvar esta receita como seu padrão de ouro",
+          "actionDescription": "Fixe esta proporção, granulometria e tempo de extração como a referência definitiva para este lote de café.",
+          "executableMutation": {
+            "grindAdjustmentClicks": 0,
+            "grindAdjustmentDirection": "maintain",
+            "waterTempCDelta": 0,
+            "targetTimeSecondsDelta": 0,
+            "pourStagesDelta": 0,
+            "postBoilRestSecondsDelta": 0,
+            "earlyPullBypassSeconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "balanced_fast_flow",
+      "feedbackKey": "balanced",
+      "flowCondition": "fast",
+      "estimatedEyRange": [
+        18,
+        19.5
+      ],
+      "scientificCause": "Extração nórdica moderna de alta claridade e vivacidade. O tempo foi mais rápido que o convencional, porém a temperatura elevada e a uniformidade granulométrica permitiram alta extração de solúveis transparentes sem adstringência.",
+      "voiceScriptTemplate": "Perfeito! O fluxo foi ágil e entregou uma bebida super límpida e refrescante, estilo nórdico. Excelente para cafés florais e fermentados!",
+      "recommendations": [
+        {
+          "isRecommended": true,
+          "title": "(Recomendado) Manter parâmetros para cafés de perfil floral ou fermentado",
+          "actionDescription": "Esta combinação de fluxo rápido e alta temperatura é perfeita para destacar notas delicadas como jasmim, bergamota e frutas amarelas.",
+          "executableMutation": {
+            "grindAdjustmentClicks": 0,
+            "grindAdjustmentDirection": "maintain",
+            "waterTempCDelta": 0,
+            "targetTimeSecondsDelta": 0,
+            "pourStagesDelta": 0,
+            "postBoilRestSecondsDelta": 0,
+            "earlyPullBypassSeconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "balanced_slow_flow",
+      "feedbackKey": "balanced",
+      "flowCondition": "slow",
+      "estimatedEyRange": [
+        20.5,
+        21.8
+      ],
+      "scientificCause": "Extração densa de corpo aveludado e doçura licorosa. O leito operou no limite superior da faixa de ouro da SCA, maximizando a caramelização sem ultrapassar o limiar de adstringência fenilindânica.",
+      "voiceScriptTemplate": "Que delícia! O fluxo foi lento mas a extração entregou um corpo muito sedoso com notas de caramelo e chocolate. Excelente resultado!",
+      "recommendations": [
+        {
+          "isRecommended": true,
+          "title": "(Recomendado) Manter para perfis clássicos, achocolatados ou consumo com leite",
+          "actionDescription": "A alta intensidade e corpo encorpado funcionam perfeitamente para cafés de processo natural e torra média.",
+          "executableMutation": {
+            "grindAdjustmentClicks": 0,
+            "grindAdjustmentDirection": "maintain",
+            "waterTempCDelta": 0,
+            "targetTimeSecondsDelta": 0,
+            "pourStagesDelta": 0,
+            "postBoilRestSecondsDelta": 0,
+            "earlyPullBypassSeconds": 0
+          }
+        }
+      ]
+    }
+  ],
+  "fieldNotes": [
+    {
+      "id": "eduardo-barista-field-notes-2026",
+      "title": "Barista Field Notes: Dial-In Heuristics and Practical Extraction Physics",
+      "author": "Eduardo (Coffee Domain and Infrastructure Lead)",
+      "date": "2026-11-16",
+      "category": "field-heuristics",
+      "targetDrippers": [
+        "Melitta 102",
+        "Hario V60"
+      ],
+      "targetGrinders": [
+        "Kingrinder K6",
+        "Timemore C2"
+      ],
+      "originFocus": [
+        "Cerrado Mineiro",
+        "Sul de Minas"
+      ],
+      "sections": [
+        {
+          "index": 1,
+          "heading": "1. Overview and Bench Calibration Philosophy",
+          "content": "These notes document empirical observations from over 350 bench extractions with Brazilian specialty coffees (84-88 SCA points, predominantly Natural and Pulped Natural processing from Cerrado Mineiro, Sul de Minas, and Alta Mogiana). The objective is to anchor the Dial-In Coach with field-tested heuristics that bridge physical equations (Darcy's Law, Lockhart Extraction Yield) with domestic and commercial coffee preparation realities."
+        },
+        {
+          "index": 2,
+          "heading": "2. Melitta 102 Early Pull Bypass Mechanism",
+          "content": "- Phenomenon: The domestic Melitta 102 cone features a restrictive single micro-orifice that causes slurry stagnation once fine particles migrate to the filter paper bottom. After 2 minutes and 30 seconds of brew time, filtration rate drops exponentially, yielding over-extracted, astringent, and chlorogenic heavy compounds (harsh bitterness and dry tongue coating).\n- Empirical Heuristic: For domestic supermarket and commercial pre-ground coffees brewed in Melitta 102, apply an Early Pull Bypass: remove the dripper from the server at 2 minutes and 30 seconds to 2 minutes and 45 seconds, discarding the final 20-30mL of muddy liquid.\n- Quantitative Result: Extraction yield drops from an over-extracted 22.8% to a balanced 19.5% with marked elimination of astringent aftertaste, without requiring any grinder adjustment."
+        },
+        {
+          "index": 3,
+          "heading": "3. Thermal Management for Brazilian Natural Process Coffees",
+          "content": "- Phenomenon: Brazilian naturally processed coffees exhibit lower cell wall density and higher surface sugar concentration compared to high-altitude African washed coffees. Brewing with boiling water (96C to 98C) causes thermal scorching of soluble monosaccharides and pyrolytic defect notes.\n- Temperature Guidelines:\n  - Light-Medium Brazilian Roasts (Sul de Minas and Mogiana): Optimal strike water temperature is 91C to 93C.\n  - Medium-Dark Roasts (Cerrado Mineiro): Optimal strike water temperature is 88C to 90C.\n  - Post-Boil Rest Rule: Domestic kettles should rest for 45 to 60 seconds off the flame before the bloom pour."
+        },
+        {
+          "index": 4,
+          "heading": "4. Empirical Grinder Click Calibrations",
+          "content": "Standardized benchmark settings for 18g to 20g doses (1:15 to 1:16 brew ratios):\n- Kingrinder K6 (16 microns per click):\n  - Hario V60: 85 to 95 clicks (target drawdown: 2:45 to 3:00).\n  - Koar 16-Rib: 90 to 100 clicks (target drawdown: 2:30 to 2:45).\n  - Melitta 102: 100 to 110 clicks (target drawdown: 2:30 to 2:45 with bypass).\n- Timemore C2 / C3 (approx 25 microns per click):\n  - Hario V60: 14 to 16 clicks.\n  - Koar 16-Rib: 16 to 18 clicks.\n  - Melitta 102: 18 to 20 clicks.\n- Comandante C40 (30 microns per click):\n  - Hario V60: 22 to 24 clicks.\n  - Koar 16-Rib: 24 to 26 clicks.\n  - Melitta 102: 26 to 28 clicks."
+        },
+        {
+          "index": 5,
+          "heading": "5. Pour Dynamics, Kettle Spout Height and Bed Turbulence",
+          "content": "- Invariant: Pour spout height must not exceed 8cm from the slurry surface. Excess height (> 12cm) imparts kinetic energy that forces fines deep into the filter bed pores, triggering premature drawdown stall.\n- Agitation Regime: Bloom pour requires a 3x coffee mass water addition (e.g. 60g water for 20g coffee) with gentle 5-second spiral swirl, followed by a 45-second static pause to release entrapped carbon dioxide. Subsequent pours must maintain a continuous laminar stream without splashing."
+        },
+        {
+          "index": 6,
+          "heading": "6. Cold and Iced Filter Brew Ratio Optimization",
+          "content": "- Recipe Invariant: When brewing directly over ice (Flash Chilled / Japanese Iced Filter), adopt a 1:12 overall brew ratio with a 40/60 ice-to-hot-water split.\n- Example: For 20g of specialty coffee, place 96g of dense ice cubes in the decanter and brew with 144g of hot water (92C) across 3 equal pours. The rapid temperature drop locks volatile floral aromatics and fruit esters."
+        }
+      ],
+      "sourcePath": ".agents/rag/raw-sources/eduardo-barista-field-notes.md",
+      "ingestedAt": "2026-11-16T07:17:50.344Z"
+    }
+  ]
+}

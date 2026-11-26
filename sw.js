@@ -35,7 +35,8 @@ const ASSETS_TO_CACHE = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
+      // Cache individual: um asset ausente (ex.: mp3 fora do deploy) nao derruba a instalacao
+      return Promise.all(ASSETS_TO_CACHE.map((url) => cache.add(url).catch(() => null)));
     }).then(() => self.skipWaiting())
   );
 });

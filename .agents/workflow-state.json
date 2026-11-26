@@ -1,0 +1,55 @@
+{
+  "version": "2.0.0",
+  "project": "calc-coffee",
+  "governance": "Unified Agentic Pipeline (.agents/)",
+  "lastUpdated": "2026-11-16T04:00:00Z",
+  "activeGate": "GATE_4_EVALS_AND_TELEMETRY",
+  "overallStatus": "COMPLETED",
+  "gates": {
+    "GATE_1_DIAGNOSIS": {
+      "name": "Diagnosis, Legacy Cleanup & Scope Definition",
+      "status": "COMPLETED",
+      "completedAt": "2026-11-16T03:53:00Z",
+      "summaryDocument": ".agents/gates/GATE_1_DIAGNOSIS_AND_CLEANUP.md",
+      "verifiedInvariants": [
+        "Obsolete root audio, binary and duplicate markdown files deleted",
+        "Legacy redundant folders (_legacy_backup, tmp, documentos, .sdd, .ai-pipeline, knowledge-base) pruned",
+        "Causal ontology extracted and preserved under .agents/rag/coffee-extraction-ontology.json"
+      ]
+    },
+    "GATE_2_AGENTS_AND_RAG": {
+      "name": "Multi-Agent Topology, Medprompt XML Prompts & Causal RAG Matrix",
+      "status": "COMPLETED",
+      "completedAt": "2026-11-16T03:54:00Z",
+      "summaryDocument": ".agents/gates/GATE_2_AGENTS_PROMPTS_AND_RAG.md",
+      "verifiedInvariants": [
+        "4 specialized agent specs generated with YAML headers and XML operational directives",
+        "3 token-optimized XML prompts created following Medprompt patterns (zero emojis)",
+        "Comprehensive extraction ontology validated against Lockhart, Darcy and Gagné literature"
+      ]
+    },
+    "GATE_3_LANGGRAPH_ENGINE": {
+      "name": "Official LangChain LangGraph Engine & Zod Contract Implementation",
+      "status": "COMPLETED",
+      "completedAt": "2026-11-16T03:55:00Z",
+      "summaryDocument": ".agents/gates/GATE_3_LANGGRAPH_AND_ARCHITECTURE.md",
+      "verifiedInvariants": [
+        "Official @langchain/langgraph and @langchain/core packages installed",
+        "Zod strict runtime validation configured for input payloads and recommendations",
+        "Cyclic/DAG StateGraph with 4 nodes and conditional guardrail routing compiled"
+      ]
+    },
+    "GATE_4_EVALS_AND_TELEMETRY": {
+      "name": "Evals Suite, Semantic Caching, Telemetry & Final QA",
+      "status": "COMPLETED",
+      "completedAt": "2026-11-16T03:56:00Z",
+      "summaryDocument": ".agents/gates/GATE_4_EVALS_AND_OBSERVABILITY.md",
+      "verifiedInvariants": [
+        "Thermodynamic invariants pass 100% of test assertions",
+        "Prompt injection attempts sanitized deterministically",
+        "Semantic cache yields 0ms latency and 0 BRL cost on repeated queries",
+        "Clean root directory with 0 legacy files remaining"
+      ]
+    }
+  }
+}

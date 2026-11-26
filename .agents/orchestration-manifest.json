@@ -1,0 +1,159 @@
+{
+  "version": "1.0.0",
+  "project": "calc-coffee",
+  "domain": "Specialty Coffee & Barista Hydrodynamics",
+  "generatedAt": "2026-11-16T07:17:12.689Z",
+  "detectedStack": {
+    "projectName": "calc-coffee",
+    "runtime": "Node.js (v18+)",
+    "bff": "Node.js Native HTTP BFF (serve.js) with 403 Dotfile Guard & Static Streaming",
+    "mobile": "Capacitor 6 Android WebView APK (com.calccoffee.app - Calc Coffee)",
+    "pwa": "PWA Offline-First with Service Worker (sw.js), Cache API & Web App Manifest",
+    "agenticFramework": "@langchain/langgraph StateGraph Multi-Agent Engine",
+    "schemaValidator": "Zod Runtime Contract Enforcement (v4)",
+    "storage": "LocalStorage Client-Side Persistent Store & FIFO Telemetry Cache",
+    "audio": "Dual-Mode Harmonic Web Audio Synthesizer (C5/C6) & Neural Audio Cache (MP3)",
+    "testing": "Node.js Automated Test Suite (node tests/test-suite.js)"
+  },
+  "squads": {
+    "squad-engineering": {
+      "path": ".agents/squad-engineering",
+      "role": "Full-Stack Development, Native Mobile, Cloud Infrastructure, CI/CD, Application Security and Automated QA",
+      "tokenOptimization": "Technical English, Zero Emojis, Dense XML Operational Blocks",
+      "agents": [
+        {
+          "id": "01-backend-bff-engineer",
+          "file": "01-backend-bff-engineer.agent.md",
+          "role": "Backend BFF, API Contracts & Agentic Integration Engineer",
+          "stackFocus": [
+            "serve.js",
+            "Hono/Node BFF",
+            "Rate Limiting",
+            "AbortController",
+            "@langchain/langgraph StateGraph Multi-Agent Engine",
+            "Zod"
+          ]
+        },
+        {
+          "id": "02-frontend-mobile-ux",
+          "file": "02-frontend-mobile-ux.agent.md",
+          "role": "Mobile PWA, Capacitor Android & Hands-Free Audio UX Engineer",
+          "stackFocus": [
+            "PWA sw.js",
+            "Capacitor 6 Android WebView APK (com.calccoffee.app - Calc Coffee)",
+            "Screen Wake Lock API",
+            "Non-blocking UX",
+            "Web Audio API"
+          ]
+        },
+        {
+          "id": "03-infra-cloud-architect",
+          "file": "03-infra-cloud-architect.agent.md",
+          "role": "Serverless Edge BFF, Semantic Audio Cache & Local-First Storage Architect",
+          "stackFocus": [
+            "Edge Serverless",
+            "Cloudflare R2 / CDN Cache",
+            "LocalStorage Client-Side Persistent Store & FIFO Telemetry Cache",
+            "CRDT Sync Contract",
+            "Unit Economics"
+          ]
+        },
+        {
+          "id": "04-cicd-release-pipeline",
+          "file": "04-cicd-release-pipeline.agent.md",
+          "role": "Automated CI/CD, Test/Eval Gates & APK/AAB Release Pipeline Engineer",
+          "stackFocus": [
+            "GitHub Actions",
+            "Unit Test Gates",
+            "Golden Dataset Eval Gates",
+            "Gradle APK/AAB Build",
+            "Semantic Versioning"
+          ]
+        },
+        {
+          "id": "05-secops-guardrail-auditor",
+          "file": "05-secops-guardrail-auditor.agent.md",
+          "role": "Application Security, Prompt Injection Guardrail & OWASP Compliance Auditor",
+          "stackFocus": [
+            "OWASP Top 10",
+            "LLM01 Prompt Injection Isolation",
+            "Dotfile 403 Forbidden Guard",
+            "Secret Leak Detection"
+          ]
+        },
+        {
+          "id": "06-qa-eval-validator",
+          "file": "06-qa-eval-validator.agent.md",
+          "role": "Automated QA, Thermodynamic Invariant Verification & OpenTelemetry Trace Auditor",
+          "stackFocus": [
+            "Unit Test Suites",
+            "Golden Dataset Evals",
+            "Domain Invariants",
+            "OpenTelemetry Spans"
+          ]
+        }
+      ]
+    },
+    "squad-domain": {
+      "path": ".agents/squad-domain",
+      "role": "Domain Runtime Intelligence & Causal Extraction Engine",
+      "tokenOptimization": "Technical English, Zero Emojis, Dense XML Operational Blocks",
+      "agents": [
+        {
+          "id": "01-telemetry-physics",
+          "file": "01-telemetry-physics.agent.md",
+          "path": ".agents/squad-domain/01-telemetry-physics.agent.md"
+        },
+        {
+          "id": "02-equipment-rag-retriever",
+          "file": "02-equipment-rag-retriever.agent.md",
+          "path": ".agents/squad-domain/02-equipment-rag-retriever.agent.md"
+        },
+        {
+          "id": "03-sensory-calibrator",
+          "file": "03-sensory-calibrator.agent.md",
+          "path": ".agents/squad-domain/03-sensory-calibrator.agent.md"
+        },
+        {
+          "id": "04-thermodynamic-auditor",
+          "file": "04-thermodynamic-auditor.agent.md",
+          "path": ".agents/squad-domain/04-thermodynamic-auditor.agent.md"
+        }
+      ]
+    }
+  },
+  "coordinationPipeline": {
+    "stages": [
+      {
+        "id": "stage-1-security-and-stack-audit",
+        "owner": "05-secops-guardrail-auditor",
+        "action": "Audit codebase against secrets, dotfile leakages and prompt injection containment"
+      },
+      {
+        "id": "stage-2-backend-and-contracts",
+        "owner": "01-backend-bff-engineer",
+        "action": "Enforce Zod schemas and wire API contracts to LangGraph StateGraph engine"
+      },
+      {
+        "id": "stage-3-domain-execution",
+        "owner": "squad-domain",
+        "action": "Execute multi-agent domain pipeline: Physics -> RAG -> Sensory -> Guardrail"
+      },
+      {
+        "id": "stage-4-frontend-mobile-delivery",
+        "owner": "02-frontend-mobile-ux",
+        "action": "Render non-blocking states, handle Screen Wake Lock, and trigger acoustic chime"
+      },
+      {
+        "id": "stage-5-qa-and-eval-certification",
+        "owner": "06-qa-eval-validator",
+        "action": "Execute test suites, assert thermodynamic invariants and audit telemetry traces"
+      },
+      {
+        "id": "stage-6-release-and-deployment",
+        "owner": "04-cicd-release-pipeline",
+        "action": "Trigger automated CI/CD pipeline, assemble Android APK/AAB and publish releases"
+      }
+    ]
+  }
+}
