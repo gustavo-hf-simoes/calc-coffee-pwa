@@ -10,7 +10,7 @@ www/
 
 # Binários e pacotes compilados
 cloudflared.exe
-*.mp3
+# *.mp3 (clipes de narracao em audio/ sao versionados)
 *.apk
 *.aab
 
